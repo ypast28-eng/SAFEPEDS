@@ -8,8 +8,10 @@ interface AuthFormProps {
   submitLabel: string;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void | Promise<void>;
   isLoading?: boolean;
+  disabled?: boolean;
   error?: string | null;
   success?: string | null;
+  helperText?: string | null;
   className?: string;
 }
 
@@ -18,10 +20,14 @@ export function AuthForm({
   submitLabel,
   onSubmit,
   isLoading = false,
+  disabled = false,
   error,
   success,
+  helperText,
   className,
 }: AuthFormProps) {
+  const isDisabled = isLoading || disabled;
+
   return (
     <form className={cn("space-y-4", className)} onSubmit={onSubmit} noValidate>
       {error && (
@@ -41,9 +47,20 @@ export function AuthForm({
         </div>
       )}
       {children}
-      <Button type="submit" fullWidth size="lg" isLoading={isLoading} disabled={isLoading}>
+      <Button
+        type="submit"
+        fullWidth
+        size="lg"
+        isLoading={isLoading}
+        disabled={isDisabled}
+      >
         {submitLabel}
       </Button>
+      {helperText && (
+        <p className="text-xs text-muted text-center" role="status">
+          {helperText}
+        </p>
+      )}
     </form>
   );
 }

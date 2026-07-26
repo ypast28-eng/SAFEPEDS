@@ -104,7 +104,11 @@ export const authService = {
       url.searchParams.delete("code");
       window.history.replaceState({}, "", url.pathname + url.search);
       if (error) {
-        return { ok: false, error: error.message };
+        return {
+          ok: false,
+          error:
+            "This reset link is invalid or has expired. Request a new password reset email.",
+        };
       }
     }
 
