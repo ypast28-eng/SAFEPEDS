@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Input } from "@/components/ui";
 import { AuthForm } from "@/components/shared/AuthForm";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,7 +13,33 @@ const MIN_PASSWORD_LENGTH = 8;
 export function ResetPasswordForm() {
   const { refreshSession } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [isPreparing, setIsPreparing] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sessionReady, setSessionReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function prepare() {
+      setIsPreparing(true);
+      setError(null);
+      const result = await authService.establishRecoverySessionFromUrl();
+      if (cancelled) return;
+      if (!result.ok) {
+        setSessionReady(false);
+        setError(result.error);
+      } else {
+        setSessionReady(true);
+        await refreshSession();
+      }
+      setIsPreparing(false);
+    }
+
+    void prepare();
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshSession]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,6 +73,33 @@ export function ResetPasswordForm() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  if (isPreparing) {
+    return (
+      <p className="text-sm text-muted text-center py-6">
+        Verifying your reset link…
+      </p>
+    );
+  }
+
+  if (!sessionReady) {
+    return (
+      <div className="space-y-4 text-center">
+        <p className="text-sm text-accent" role="alert">
+          {error ?? "This reset link is invalid or has expired."}
+        </p>
+        <p className="text-sm text-muted">
+          <Link href="/forgot-password" className="text-primary hover:underline font-medium">
+            Request a new reset link
+          </Link>
+          {" · "}
+          <Link href="/login" className="text-primary hover:underline font-medium">
+            Back to sign in
+          </Link>
+        </p>
+      </div>
+    );
   }
 
   return (
