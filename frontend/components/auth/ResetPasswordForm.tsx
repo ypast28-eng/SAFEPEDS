@@ -6,6 +6,7 @@ import { Input } from "@/components/ui";
 import { AuthForm } from "@/components/shared/AuthForm";
 import { useAuth } from "@/hooks/useAuth";
 import { authService } from "@/services/auth";
+import { mapAuthError } from "@/lib/auth/map-auth-error";
 import { redirectAfterAuth } from "@/lib/auth/redirect";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -64,7 +65,7 @@ export function ResetPasswordForm() {
       const { error: updateError } = await authService.updatePassword(password);
 
       if (updateError) {
-        setError(updateError.message);
+        setError(mapAuthError(updateError, "update-password"));
         return;
       }
 
