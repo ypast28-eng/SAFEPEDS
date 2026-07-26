@@ -6,6 +6,20 @@ import { Input } from "@/components/ui";
 import { AuthForm } from "@/components/shared/AuthForm";
 import { authService } from "@/services/auth";
 
+const GENERIC_SUCCESS =
+  "If an account exists for that email, you will receive a password reset link shortly.";
+
+function isSafeToShowResetError(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("rate limit") ||
+    lower.includes("too many") ||
+    lower.includes("not configured") ||
+    lower.includes("network") ||
+    lower.includes("fetch")
+  );
+}
+
 export function ForgotPasswordForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,14 +42,20 @@ export function ForgotPasswordForm() {
 
       const { error: resetError } = await authService.resetPassword(email);
 
-      if (resetError) {
+      // Never reveal whether the email exists. Only surface infrastructure errors.
+      if (resetError && isSafeToShowResetError(resetError.message)) {
         setError(resetError.message);
         return;
       }
 
-      setSuccess(
-        "If an account exists for that email, you will receive a password reset link shortly."
-      );
+      setSuccess(GENERIC_SUCCESS);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      if (message && isSafeToShowResetError(message)) {
+        setError(message);
+      } else {
+        setSuccess(GENERIC_SUCCESS);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -57,6 +77,7 @@ export function ForgotPasswordForm() {
           placeholder="you@example.com"
           autoComplete="email"
           required
+          disabled={isLoading}
         />
       </AuthForm>
 

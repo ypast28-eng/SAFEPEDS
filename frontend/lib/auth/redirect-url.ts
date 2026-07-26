@@ -1,16 +1,12 @@
 import { config } from "@/lib/config";
-import {
-  AUTH_CALLBACK_PATH,
-  RESET_PASSWORD_PATH,
-} from "@/lib/auth/routes";
+import { RESET_PASSWORD_PATH } from "@/lib/auth/routes";
 
 /** Prefer the live browser origin so reset links match the site the user is on. */
 export function getSiteOrigin(
   windowOrigin?: string | null,
   fallback = config.app.url
 ): string {
-  const origin = (windowOrigin ?? fallback).replace(/\/$/, "");
-  return origin;
+  return (windowOrigin ?? fallback).replace(/\/$/, "");
 }
 
 export function buildAuthRedirectUrl(
@@ -20,10 +16,10 @@ export function buildAuthRedirectUrl(
   return `${getSiteOrigin(windowOrigin)}${path}`;
 }
 
-/** Password reset must go through /auth/callback so the PKCE code is exchanged. */
+/**
+ * Password-reset email redirect.
+ * Resolves to `{origin}/reset-password` (e.g. https://safepeds.vercel.app/reset-password).
+ */
 export function buildPasswordResetRedirectUrl(windowOrigin?: string | null): string {
-  return buildAuthRedirectUrl(
-    `${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(RESET_PASSWORD_PATH)}`,
-    windowOrigin
-  );
+  return buildAuthRedirectUrl(RESET_PASSWORD_PATH, windowOrigin);
 }
