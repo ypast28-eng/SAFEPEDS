@@ -10,11 +10,15 @@ export const metadata: Metadata = {
 };
 
 interface LoginPageProps {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; reset?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const { error } = await searchParams;
+  const { error, reset } = await searchParams;
+  const success =
+    reset === "success"
+      ? "Password updated successfully. Sign in with your new password."
+      : null;
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4">
@@ -33,7 +37,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
 
         <Card variant="elevated" padding="lg">
-          <LoginForm initialError={error ?? null} />
+          <LoginForm initialError={error ?? null} initialSuccess={success} />
 
           <p className="text-center text-sm text-muted mt-6">
             Don&apos;t have an account?{" "}

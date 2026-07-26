@@ -14,14 +14,19 @@ import { AlertTriangle } from "lucide-react";
 
 interface LoginFormProps {
   initialError?: string | null;
+  initialSuccess?: string | null;
 }
 
-export function LoginForm({ initialError = null }: LoginFormProps) {
+export function LoginForm({
+  initialError = null,
+  initialSuccess = null,
+}: LoginFormProps) {
   const router = useRouter();
   const { refreshSession } = useAuth();
   const redirectPath = useAuthRedirectPath();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
+  const [success] = useState<string | null>(initialSuccess);
   const supabaseConfigured = isSupabaseEnvConfigured();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -89,7 +94,13 @@ export function LoginForm({ initialError = null }: LoginFormProps) {
         </div>
       )}
 
-      <AuthForm submitLabel="Sign In" onSubmit={handleSubmit} isLoading={isLoading} error={error}>
+      <AuthForm
+        submitLabel="Sign In"
+        onSubmit={handleSubmit}
+        isLoading={isLoading}
+        error={error}
+        success={success}
+      >
         <Input
           label="Email"
           name="email"

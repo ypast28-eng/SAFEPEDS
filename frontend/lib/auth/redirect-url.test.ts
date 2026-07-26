@@ -10,9 +10,9 @@ describe("auth redirect urls", () => {
     expect(getSiteOrigin("https://example.com/")).toBe("https://example.com");
   });
 
-  it("builds password reset redirect through auth callback", () => {
-    expect(buildPasswordResetRedirectUrl("https://app.example.com")).toBe(
-      "https://app.example.com/auth/callback?next=%2Freset-password"
+  it("builds password reset redirect to /reset-password", () => {
+    expect(buildPasswordResetRedirectUrl("https://safepeds.vercel.app")).toBe(
+      "https://safepeds.vercel.app/reset-password"
     );
   });
 
