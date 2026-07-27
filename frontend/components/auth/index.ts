@@ -1,4 +1,5 @@
 export { AuthProvider } from "./AuthProvider";
+export { AuthCallbackClient } from "./AuthCallbackClient";
 export { LoginForm } from "./LoginForm";
 export { SignupForm } from "./SignupForm";
 export { ForgotPasswordForm } from "./ForgotPasswordForm";

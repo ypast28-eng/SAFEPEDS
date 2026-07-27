@@ -193,10 +193,14 @@ update public.profiles set is_admin = true where email = 'your-admin@email.com';
 
 1. Create a project at [supabase.com](https://supabase.com)
 2. Run the migration in `supabase/migrations/20250701000000_create_profiles.sql` via the **SQL Editor** or Supabase CLI
-3. Under **Authentication → URL Configuration**, add redirect URLs:
-   - `http://localhost:3000/auth/callback`
-   - `http://localhost:3000/reset-password`
-4. Enable **Email confirmations** under Authentication → Providers → Email (recommended)
+3. Under **Authentication → URL Configuration**:
+   - Set **Site URL** to your app origin (e.g. `http://localhost:3000` or production domain) — **not** `/login`
+   - Allow redirect URLs:
+     - `http://localhost:3000/auth/callback`
+     - `http://localhost:3000/auth/callback?**`
+     - Production equivalents (e.g. `https://your-domain/auth/callback` and `…/auth/callback?**`)
+4. Update **Authentication → Email Templates** to use `token_hash` links pointing at `/auth/callback` (see `supabase/README.md`) so verification works across devices/browsers
+5. Enable **Email confirmations** under Authentication → Providers → Email (recommended)
 
 ### 2. Frontend
 
@@ -240,7 +244,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 | `/forgot-password` | Request password reset email |
 | `/reset-password` | Set new password (from email link) |
 | `/verify-email` | Post-signup verification instructions |
-| `/auth/callback` | Email/OAuth session exchange |
+| `/auth/callback` | Client-side email / magic-link / recovery session exchange |
 
 Protected routes (`/dashboard`, `/cycle-builder`, `/bloodwork`, `/knowledge-base`, `/health-library`, `/settings`) redirect unauthenticated users to `/login`.
 

@@ -7,6 +7,10 @@ export interface NavItem {
   href: string;
   icon: string;
   description?: string;
+  /** When true, route requires SafePeds Premium */
+  premium?: boolean;
+  /** Query param for /pricing?feature= */
+  premiumFeature?: string;
 }
 
 export interface Feature {

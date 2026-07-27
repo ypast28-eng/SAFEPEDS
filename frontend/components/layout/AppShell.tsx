@@ -7,10 +7,11 @@ import { cn } from "@/utils/cn";
 
 interface AppShellProps {
   children: React.ReactNode;
+  isPremium?: boolean;
 }
 
 /** Authenticated app layout with responsive sidebar */
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, isPremium = false }: AppShellProps) {
   const { isOpen, isMobileOpen, toggle, toggleMobile, closeMobile } = useSidebar();
 
   return (
@@ -21,6 +22,7 @@ export function AppShell({ children }: AppShellProps) {
         onToggle={toggle}
         onToggleMobile={toggleMobile}
         onCloseMobile={closeMobile}
+        isPremium={isPremium}
       />
 
       <main

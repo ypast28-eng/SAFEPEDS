@@ -1,17 +1,15 @@
 import { isSupabaseEnvConfigured } from "@/lib/supabase/env";
 import { tryCreateClient } from "@/lib/supabase/client";
 import {
-  AUTH_CALLBACK_PATH,
-} from "@/lib/auth/routes";
-import {
-  buildAuthRedirectUrl,
+  buildEmailAuthRedirectUrl,
   buildPasswordResetRedirectUrl,
 } from "@/lib/auth/redirect-url";
+import { completeAuthCallback } from "@/lib/auth/complete-auth-callback";
 
-function getRedirectUrl(path: string): string {
+function getEmailAuthRedirectUrl(): string {
   const windowOrigin =
     typeof window !== "undefined" ? window.location.origin : null;
-  return buildAuthRedirectUrl(path, windowOrigin);
+  return buildEmailAuthRedirectUrl(windowOrigin);
 }
 
 function requireClient() {
@@ -37,7 +35,7 @@ export const authService = {
       email,
       password,
       options: {
-        emailRedirectTo: getRedirectUrl(AUTH_CALLBACK_PATH),
+        emailRedirectTo: getEmailAuthRedirectUrl(),
       },
     });
   },
@@ -49,8 +47,8 @@ export const authService = {
   },
 
   async resetPassword(email: string) {
-    // Route through /auth/callback so the PKCE code is exchanged for a
-    // recovery session before the reset-password page loads.
+    // Route through /auth/callback so a recovery session is established
+    // before the reset-password page loads.
     const windowOrigin =
       typeof window !== "undefined" ? window.location.origin : null;
     return requireClient().auth.resetPasswordForEmail(email, {
@@ -63,7 +61,18 @@ export const authService = {
       type: "signup",
       email,
       options: {
-        emailRedirectTo: getRedirectUrl(AUTH_CALLBACK_PATH),
+        emailRedirectTo: getEmailAuthRedirectUrl(),
+      },
+    });
+  },
+
+  /** Magic link / passwordless sign-in — always returns through /auth/callback. */
+  async signInWithMagicLink(email: string) {
+    return requireClient().auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: getEmailAuthRedirectUrl(),
+        shouldCreateUser: false,
       },
     });
   },
@@ -80,7 +89,7 @@ export const authService = {
 
   /**
    * Establish a recovery session when landing on /reset-password with a
-   * leftover ?code= from older email links that skipped /auth/callback.
+   * leftover ?code= / token_hash from older email links that skipped /auth/callback.
    */
   async establishRecoverySessionFromUrl(): Promise<{
     ok: boolean;
@@ -96,20 +105,22 @@ export const authService = {
     }
 
     const url = new URL(window.location.href);
-    const code = url.searchParams.get("code");
+    const hasAuthParams =
+      url.searchParams.has("code") ||
+      url.searchParams.has("token_hash") ||
+      window.location.hash.includes("access_token");
 
-    if (code) {
-      const { error } = await client.auth.exchangeCodeForSession(code);
-      // Clean the code from the URL whether exchange succeeded or not
-      url.searchParams.delete("code");
-      window.history.replaceState({}, "", url.pathname + url.search);
-      if (error) {
+    if (hasAuthParams) {
+      const result = await completeAuthCallback(client, window.location.href);
+      window.history.replaceState({}, "", url.pathname);
+      if (!result.ok) {
         return {
           ok: false,
           error:
             "This reset link is invalid or has expired. Request a new password reset email.",
         };
       }
+      return { ok: true, error: null };
     }
 
     const { data } = await client.auth.getSession();

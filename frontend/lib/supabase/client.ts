@@ -12,7 +12,16 @@ export function createClient(): SupabaseClient {
     );
   }
   if (!client) {
-    client = createBrowserClient(getSupabaseUrl(), getSupabaseAnonKey());
+    // Cookie-backed PKCE storage via @supabase/ssr so the same-browser
+    // email confirmation flow can exchange codes after redirect.
+    client = createBrowserClient(getSupabaseUrl(), getSupabaseAnonKey(), {
+      auth: {
+        flowType: "pkce",
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    });
   }
   return client;
 }
