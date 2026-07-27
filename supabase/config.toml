@@ -22,3 +22,16 @@ schema_paths = []
 [studio]
 enabled = true
 port = 54323
+
+# Auth email / OTP redirects — all flows land on the Next.js callback page.
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = [
+  "http://localhost:3000/auth/callback",
+  "http://127.0.0.1:3000/auth/callback",
+]
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true

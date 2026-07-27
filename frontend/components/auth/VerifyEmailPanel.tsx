@@ -75,8 +75,8 @@ export function VerifyEmailPanel({ email }: VerifyEmailPanelProps) {
         <p className="text-sm text-muted mb-6">your email address</p>
       )}
       <p className="text-sm text-muted leading-relaxed mb-8">
-        Click the link in the email to activate your account. You can close this page
-        after verifying.
+        Click the link in the email to activate your account. You will be taken to a
+        confirmation page that signs you in automatically, then redirected to your dashboard.
       </p>
 
       {error && (

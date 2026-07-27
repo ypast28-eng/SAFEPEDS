@@ -204,7 +204,45 @@ Structured support content per topic (Lifestyle, Monitoring, Nutrition, Suppleme
 
 Configure in **Authentication → URL Configuration**:
 
-- Site URL: `http://localhost:3000` (or your production domain)
-- Redirect URLs:
+- **Site URL:** your production app origin (e.g. `https://safepeds.vercel.app`) — not `/login`
+- **Redirect URLs** (include every environment you use):
   - `http://localhost:3000/auth/callback`
-  - `http://localhost:3000/reset-password`
+  - `http://localhost:3000/auth/callback?**`
+  - `https://safepeds.vercel.app/auth/callback`
+  - `https://safepeds.vercel.app/auth/callback?**`
+  - `https://*.vercel.app/auth/callback` (optional preview deploys)
+
+All email confirmation, password reset, and magic-link flows must land on
+`/auth/callback`. That page exchanges the auth code / token hash for a session
+in the browser, waits for the session, then redirects to the dashboard
+(or `/reset-password` for recovery).
+
+### Email templates (required for cross-device / cross-browser)
+
+PKCE `?code=` links only work in the **same browser** that started signup.
+To make verification work when the email is opened in another app or device,
+update **Authentication → Email Templates** to use `token_hash` links:
+
+**Confirm signup**
+
+```html
+<h2>Confirm your signup</h2>
+<p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email">Confirm your email</a></p>
+```
+
+**Magic link**
+
+```html
+<h2>Sign in</h2>
+<p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email">Sign in</a></p>
+```
+
+**Reset password**
+
+```html
+<h2>Reset password</h2>
+<p><a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password">Reset password</a></p>
+```
+
+You can keep `{{ .ConfirmationURL }}` as a fallback, but prefer the `token_hash`
+templates above so users are not blocked by “PKCE code verifier not found”.

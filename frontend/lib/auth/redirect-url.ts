@@ -20,10 +20,15 @@ export function buildAuthRedirectUrl(
   return `${getSiteOrigin(windowOrigin)}${path}`;
 }
 
-/** Password reset must go through /auth/callback so the PKCE code is exchanged. */
+/** Password reset must go through /auth/callback so the session is established first. */
 export function buildPasswordResetRedirectUrl(windowOrigin?: string | null): string {
   return buildAuthRedirectUrl(
     `${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(RESET_PASSWORD_PATH)}`,
     windowOrigin
   );
+}
+
+/** Email confirmation / magic-link redirect — always the auth callback page. */
+export function buildEmailAuthRedirectUrl(windowOrigin?: string | null): string {
+  return buildAuthRedirectUrl(AUTH_CALLBACK_PATH, windowOrigin);
 }
