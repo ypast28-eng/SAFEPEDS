@@ -14,7 +14,7 @@ function SourceLink({ source }: { source: AiSourceReference }) {
   const icon =
     source.source_type === "scientific" ? (
       <ExternalLink className="h-3 w-3" />
-    ) : source.source_type === "knowledge_base" ? (
+    ) : source.source_type === "health_library" || source.source_type === "knowledge_base" ? (
       <BookOpen className="h-3 w-3" />
     ) : (
       <FlaskConical className="h-3 w-3" />
@@ -41,7 +41,7 @@ function SourceLink({ source }: { source: AiSourceReference }) {
   }
 
   return (
-    <Link href="/knowledge-base" className={className}>
+    <Link href="/health-library" className={className}>
       {icon}
       {source.title}
     </Link>

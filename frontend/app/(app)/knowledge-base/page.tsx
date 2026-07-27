@@ -1,21 +1,6 @@
-import type { Metadata } from "next";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { KnowledgeBaseHub } from "@/components/knowledge";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Knowledge Base",
-};
-
-export default function KnowledgeBasePage() {
-  return (
-    <div>
-      <PageHeader
-        title="Knowledge Base"
-        description="Scientific educational articles on compounds, bloodwork, and health monitoring. Primary source for AI explanations."
-        badge="RAG-Powered"
-        badgeVariant="primary"
-      />
-      <KnowledgeBaseHub />
-    </div>
-  );
+/** Knowledge Base removed — send users to Health Library. */
+export default function KnowledgeBaseRedirectPage() {
+  redirect("/health-library");
 }

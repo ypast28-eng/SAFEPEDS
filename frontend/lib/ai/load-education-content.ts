@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { searchCatalog } from "@/lib/health-library/catalog";
 
 type EducationArticle = {
   slug: string;
@@ -15,20 +16,44 @@ type HealthTopic = {
   overview?: string | null;
 };
 
-const FALLBACK_ARTICLES: EducationArticle[] = [
-  {
-    slug: "understanding-liver-enzymes",
-    title: "Understanding Liver Enzymes (ALT & AST)",
-    category: "bloodwork",
-    summary: "Educational overview of hepatic markers.",
-  },
-  {
-    slug: "hdl-cholesterol-monitoring",
-    title: "HDL Cholesterol: Why It Is Monitored",
-    category: "bloodwork",
-    summary: "Educational context on HDL.",
-  },
-];
+function catalogTopicsForQuery(message: string, markerNames: string[]): HealthTopic[] {
+  const keywords = [
+    ...extractKeywords(message),
+    ...markerNames.map((m) => m.toLowerCase()),
+  ];
+  const seen = new Set<string>();
+  const out: HealthTopic[] = [];
+
+  for (const kw of keywords) {
+    const { topics } = searchCatalog({ q: kw });
+    for (const t of topics) {
+      if (seen.has(t.slug)) continue;
+      seen.add(t.slug);
+      out.push({
+        slug: t.slug,
+        title: t.title,
+        category: t.category,
+        summary: t.summary ?? "",
+      });
+      if (out.length >= 8) return out;
+    }
+  }
+
+  if (out.length < 4) {
+    for (const t of searchCatalog({}).topics.slice(0, 8)) {
+      if (seen.has(t.slug)) continue;
+      seen.add(t.slug);
+      out.push({
+        slug: t.slug,
+        title: t.title,
+        category: t.category,
+        summary: t.summary ?? "",
+      });
+      if (out.length >= 6) break;
+    }
+  }
+  return out;
+}
 
 function extractKeywords(message: string): string[] {
   const tokens = message
@@ -44,11 +69,14 @@ export async function loadEducationContent(
   message: string,
   markerNames: string[] = []
 ): Promise<{ healthTopics: HealthTopic[]; articles: EducationArticle[] }> {
+  const catalogTopics = catalogTopicsForQuery(message, markerNames);
   const keywords = [...extractKeywords(message), ...markerNames.map((m) => m.toLowerCase())];
-  const search = keywords.slice(0, 4).join(" | ");
 
-  const [topicsResult, articlesResult] = await Promise.all([
-    keywords.length
+  let remoteTopics: HealthTopic[] = [];
+  let articles: EducationArticle[] = [];
+
+  try {
+    const topicsQuery = keywords.length
       ? supabase
           .from("health_topics")
           .select("slug, title, category, summary, overview")
@@ -59,8 +87,9 @@ export async function loadEducationContent(
           .from("health_topics")
           .select("slug, title, category, summary, overview")
           .eq("published", true)
-          .limit(6),
-    keywords.length
+          .limit(6);
+
+    const articlesQuery = keywords.length
       ? supabase
           .from("educational_articles")
           .select("slug, title, category, summary")
@@ -73,34 +102,36 @@ export async function loadEducationContent(
           .select("slug, title, category, summary")
           .eq("published", true)
           .order("display_order")
-          .limit(6),
-  ]);
+          .limit(6);
 
-  const healthTopics = (topicsResult.data as HealthTopic[] | null) ?? [];
-  const articles = (articlesResult.data as EducationArticle[] | null) ?? [];
-
-  if (!healthTopics.length && !articles.length && search) {
-    const { data: fallbackTopics } = await supabase
-      .from("health_topics")
-      .select("slug, title, category, summary, overview")
-      .eq("published", true)
-      .limit(4);
-
-    const { data: fallbackArticles } = await supabase
-      .from("educational_articles")
-      .select("slug, title, category, summary")
-      .eq("published", true)
-      .order("display_order")
-      .limit(4);
-
-    return {
-      healthTopics: (fallbackTopics as HealthTopic[] | null) ?? [],
-      articles: (fallbackArticles as EducationArticle[] | null) ?? FALLBACK_ARTICLES,
-    };
+    const [topicsResult, articlesResult] = await Promise.all([topicsQuery, articlesQuery]);
+    remoteTopics = (topicsResult.data as HealthTopic[] | null) ?? [];
+    articles = (articlesResult.data as EducationArticle[] | null) ?? [];
+  } catch {
+    // Catalog remains source of truth when Supabase is unavailable.
   }
+
+  // Prefer the rich enhanced-athlete catalog; merge any remote-only topics.
+  const bySlug = new Map<string, HealthTopic>();
+  for (const t of catalogTopics) bySlug.set(t.slug, t);
+  for (const t of remoteTopics) {
+    if (!bySlug.has(t.slug)) bySlug.set(t.slug, t);
+  }
+  const healthTopics = [...bySlug.values()].slice(0, 8);
+
+  // Map legacy KB rows into Health Library URLs via slug when present.
+  const mappedArticles: EducationArticle[] =
+    articles.length > 0
+      ? articles
+      : healthTopics.map((t) => ({
+          slug: t.slug,
+          title: t.title,
+          category: t.category,
+          summary: t.summary,
+        }));
 
   return {
     healthTopics,
-    articles: articles.length ? articles : FALLBACK_ARTICLES,
+    articles: mappedArticles,
   };
 }

@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import { KnowledgeAdminView } from "@/components/knowledge";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Knowledge Base Admin",
-};
-
-export default function KnowledgeAdminPage() {
-  return <KnowledgeAdminView />;
+/** Knowledge Base admin retired — use Health Library admin. */
+export default function KnowledgeAdminRedirectPage() {
+  redirect("/admin/health-library");
 }

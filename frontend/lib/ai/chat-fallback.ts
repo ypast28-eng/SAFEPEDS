@@ -14,8 +14,8 @@ type ChatContext = {
 function toSources(articles: { title: string; slug?: string }[]): AiSourceReference[] {
   return articles.slice(0, 6).map((a) => ({
     title: a.title,
-    url: a.slug ? `/knowledge-base/articles/${a.slug}` : null,
-    source_type: "knowledge_base" as const,
+    url: a.slug ? `/health-library/${a.slug}` : null,
+    source_type: "health_library" as const,
   }));
 }
 

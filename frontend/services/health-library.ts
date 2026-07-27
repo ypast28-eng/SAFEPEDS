@@ -15,13 +15,17 @@ import type {
 const BASE = `${config.api.baseUrl}/api/v1/health-library`;
 
 export async function fetchHealthCategories(): Promise<string[]> {
-  if (!isBackendConfigured()) return mockHealthSearch({}).categories;
+  // Prefer the enhanced-athlete catalog categories so the library stays complete
+  // even when the API backend is empty or outdated.
+  const catalogCategories = mockHealthSearch({}).categories;
+  if (!isBackendConfigured()) return catalogCategories;
   try {
     const res = await fetch(`${BASE}/categories`);
-    if (!res.ok) return mockHealthSearch({}).categories;
-    return res.json() as Promise<string[]>;
+    if (!res.ok) return catalogCategories;
+    const remote = (await res.json()) as string[];
+    return [...new Set([...catalogCategories, ...remote])];
   } catch {
-    return mockHealthSearch({}).categories;
+    return catalogCategories;
   }
 }
 
@@ -31,7 +35,8 @@ export async function searchHealthTopics(params: {
   blood_marker?: string;
   limit?: number;
 }): Promise<HealthTopicSearchResult> {
-  if (!isBackendConfigured()) return mockHealthSearch(params);
+  const catalog = mockHealthSearch(params);
+  if (!isBackendConfigured()) return catalog;
   try {
     const url = new URL(`${BASE}/search`);
     Object.entries(params).forEach(([k, v]) => {
@@ -39,27 +44,42 @@ export async function searchHealthTopics(params: {
     });
     const res = await fetch(url.toString());
     if (!res.ok) throw new Error("Search failed");
-    return res.json() as Promise<HealthTopicSearchResult>;
+    const remote = (await res.json()) as HealthTopicSearchResult;
+    // If remote library is sparse, keep the rich catalog as source of truth.
+    if (!remote.topics?.length || remote.topics.length < catalog.topics.length / 2) {
+      return catalog;
+    }
+    return remote;
   } catch {
-    return mockHealthSearch(params);
+    return catalog;
   }
 }
 
 export async function fetchHealthTopic(slug: string): Promise<HealthTopicDetail> {
+  const catalogTopic = mockHealthTopicBySlug(slug);
   if (!isBackendConfigured()) {
-    const topic = mockHealthTopicBySlug(slug);
-    if (!topic) throw new Error("Topic not found");
-    return topic;
+    if (!catalogTopic) throw new Error("Topic not found");
+    return catalogTopic;
   }
   try {
     const res = await fetch(`${BASE}/topics/${encodeURIComponent(slug)}`);
-    if (!res.ok) throw new Error("Topic not found");
-    return res.json() as Promise<HealthTopicDetail>;
+    if (res.ok) {
+      const remote = (await res.json()) as HealthTopicDetail;
+      if (catalogTopic) {
+        return {
+          ...remote,
+          ...catalogTopic,
+          id: remote.id || catalogTopic.id,
+          related_topics: catalogTopic.related_topics,
+        };
+      }
+      return remote;
+    }
   } catch {
-    const topic = mockHealthTopicBySlug(slug);
-    if (!topic) throw new Error("Topic not found");
-    return topic;
+    // fall through to catalog
   }
+  if (!catalogTopic) throw new Error("Topic not found");
+  return catalogTopic;
 }
 
 export async function fetchTopicsForRiskCategory(

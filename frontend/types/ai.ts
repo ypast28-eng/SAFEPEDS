@@ -4,7 +4,7 @@ export interface AiSourceReference {
   title: string;
   url?: string | null;
   citation_text?: string | null;
-  source_type: "article" | "knowledge_base" | "scientific";
+  source_type: "article" | "knowledge_base" | "health_library" | "scientific";
 }
 
 export interface UserProfileContext {

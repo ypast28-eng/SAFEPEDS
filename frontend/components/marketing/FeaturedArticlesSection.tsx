@@ -2,80 +2,67 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, TrendingUp, Sparkles } from "lucide-react";
-import { fetchFeaturedArticles } from "@/services/knowledge";
-import type { ArticleSummary } from "@/types/knowledge";
-import { ArticleCard } from "@/components/knowledge/ArticleCard";
+import { Heart, Sparkles } from "lucide-react";
+import { searchHealthTopics } from "@/services/health-library";
+import type { HealthTopicSummary } from "@/types/health-library";
+import { TopicCard } from "@/components/health-library/TopicCard";
 
-function ArticleRow({ title, icon, articles }: { title: string; icon: React.ReactNode; articles: ArticleSummary[] }) {
-  if (articles.length === 0) return null;
-  return (
-    <div className="mb-10">
-      <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-        {icon}
-        {title}
-      </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {articles.slice(0, 3).map((a, i) => (
-          <ArticleCard key={a.id} article={a} index={i} />
-        ))}
-      </div>
-    </div>
-  );
-}
+const FEATURED_SLUGS = [
+  "high-haematocrit",
+  "low-hdl-cholesterol",
+  "high-estradiol",
+  "high-creatinine",
+  "cardiovascular-risk-on-cycle",
+  "testosterone",
+];
 
 export function FeaturedArticlesSection() {
-  const [featured, setFeatured] = useState<{
-    newest: ArticleSummary[];
-    popular: ArticleSummary[];
-    recently_updated: ArticleSummary[];
-  } | null>(null);
+  const [topics, setTopics] = useState<HealthTopicSummary[]>([]);
 
   useEffect(() => {
-    fetchFeaturedArticles()
-      .then(setFeatured)
-      .catch(() => setFeatured(null));
+    searchHealthTopics({})
+      .then((result) => {
+        const bySlug = new Map(result.topics.map((t) => [t.slug, t]));
+        const featured = FEATURED_SLUGS.map((s) => bySlug.get(s)).filter(
+          (t): t is HealthTopicSummary => Boolean(t)
+        );
+        setTopics(featured.length ? featured : result.topics.slice(0, 6));
+      })
+      .catch(() => setTopics([]));
   }, []);
 
-  if (!featured) return null;
-
-  const hasContent =
-    featured.newest.length > 0 ||
-    featured.popular.length > 0 ||
-    featured.recently_updated.length > 0;
-
-  if (!hasContent) return null;
+  if (topics.length === 0) return null;
 
   return (
     <section className="py-20 px-4 border-t border-border/30">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-12">
-          <BadgeChip />
-          <h2 className="text-3xl font-bold text-foreground mt-4">Scientific Knowledge Base</h2>
+          <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-secondary/15 text-secondary border border-secondary/30">
+            Health Library
+          </span>
+          <h2 className="text-3xl font-bold text-foreground mt-4">Enhanced Athlete Education</h2>
           <p className="text-muted mt-3 max-w-2xl mx-auto">
-            Curated educational articles powering our AI. Evidence-based content on compounds,
-            bloodwork, and health monitoring.
+            Practical topics on bloodwork findings, compounds, and harm-reduction monitoring — written for
+            athletes on TRT, cruise, and blast protocols.
           </p>
           <Link
-            href="/knowledge-base"
+            href="/health-library"
             className="inline-flex items-center gap-2 mt-6 text-sm text-primary hover:underline"
           >
-            <BookOpen className="h-4 w-4" />
-            Browse all articles
+            <Heart className="h-4 w-4" />
+            Browse the Health Library
           </Link>
         </div>
-        <ArticleRow title="Newest Articles" icon={<Sparkles className="h-5 w-5 text-primary" />} articles={featured.newest} />
-        <ArticleRow title="Popular Articles" icon={<TrendingUp className="h-5 w-5 text-secondary" />} articles={featured.popular} />
-        <ArticleRow title="Recently Updated" icon={<BookOpen className="h-5 w-5 text-primary" />} articles={featured.recently_updated} />
+        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Sparkles className="h-5 w-5 text-secondary" />
+          Featured topics
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {topics.map((t, i) => (
+            <TopicCard key={t.id} topic={t} index={i} />
+          ))}
+        </div>
       </div>
     </section>
-  );
-}
-
-function BadgeChip() {
-  return (
-    <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-primary/15 text-primary border border-primary/30">
-      Knowledge Base
-    </span>
   );
 }

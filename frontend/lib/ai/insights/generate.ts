@@ -16,7 +16,7 @@ const NARRATIVE_SCHEMA = `{
   "trend_analysis": "string — bloodwork trend narrative",
   "long_term_trends": "string — multi-panel longitudinal observations",
   "recommendations": ["harm-reduction style educational recommendations"],
-  "related_articles": [{"title": "", "url": null, "source_type": "knowledge_base"}],
+  "related_articles": [{"title": "", "url": "/health-library/slug", "source_type": "health_library"}],
   "scientific_references": [{"title": "", "url": null, "source_type": "scientific"}]
 }`;
 
@@ -82,7 +82,7 @@ ${JSON.stringify(structuredPayload, null, 2)}
 HEALTH LIBRARY:
 ${JSON.stringify(education.healthTopics, null, 2)}
 
-KNOWLEDGE BASE:
+RELATED EDUCATIONAL TOPICS:
 ${JSON.stringify(education.articles, null, 2)}
 
 Return JSON matching:
