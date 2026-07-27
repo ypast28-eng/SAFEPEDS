@@ -40,7 +40,7 @@ def _merge_sources(
     articles: list[dict],
     references: list[dict],
 ) -> tuple[list[AiSourceReference], list[AiSourceReference]]:
-    """Ensure Health Library, Knowledge Base, and scientific sources are attached."""
+    """Ensure Health Library and scientific sources are attached."""
     health_sources = [
         AiSourceReference(
             title=h.get("title", ""),
@@ -49,10 +49,11 @@ def _merge_sources(
         )
         for h in health_topics[:5]
     ]
+    # Legacy KB rows redirect into Health Library article URLs.
     kb_sources = [
         AiSourceReference(
             title=a.get("title", ""),
-            url=f"/knowledge-base/articles/{a.get('slug', '')}",
+            url=f"/health-library/{a.get('slug', '')}",
             source_type="knowledge_base",
         )
         for a in articles[:5]

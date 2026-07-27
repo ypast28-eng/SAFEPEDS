@@ -16,7 +16,7 @@ export default async function HealthLibraryPage({ searchParams }: PageProps) {
     <div>
       <PageHeader
         title="Health Library"
-        description="Educational guides on common bloodwork findings, health concerns, and monitoring considerations. Not medical advice."
+        description="Enhanced-athlete education on bloodwork findings, compounds, and harm-reduction monitoring. Search and filter by category. Not medical advice."
         badge="Educational Only"
         badgeVariant="secondary"
       />

@@ -129,6 +129,8 @@ export interface PriorityFinding {
   recommended_follow_up: string;
   educational_disclaimer: string;
   marker_name?: string | null;
+  /** Health Library article slug for "Learn more" deep links */
+  health_library_slug?: string | null;
 }
 
 export interface OrganSystemCard {
@@ -158,6 +160,8 @@ export interface BiomarkerAnalysis {
   educational_significance: string;
   possible_ped_associations: string;
   history: Array<{ date: string; value: number; status: string | null }>;
+  /** Health Library article slug for "Learn more" deep links */
+  health_library_slug?: string | null;
 }
 
 export interface MarkerTrendTimeline {

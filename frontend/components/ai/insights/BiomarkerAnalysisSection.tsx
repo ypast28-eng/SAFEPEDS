@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { Card, Badge } from "@/components/ui";
 import type { BiomarkerAnalysis, InsightRiskLevel } from "@/types/ai-insights";
 
@@ -66,6 +68,22 @@ export function BiomarkerAnalysisSection({ markers }: { markers: BiomarkerAnalys
               <p><strong>Risk level:</strong> {m.risk_level}</p>
               <p><strong>Recommended follow-up:</strong> {m.recommended_follow_up}</p>
               <p className="text-muted/80"><strong>Associations:</strong> {m.possible_ped_associations}</p>
+              {m.health_library_slug &&
+                (m.risk_level === "High" ||
+                  m.risk_level === "Moderate" ||
+                  m.status === "High" ||
+                  m.status === "Low" ||
+                  m.status === "Borderline") && (
+                  <p className="pt-1">
+                    <Link
+                      href={`/health-library/${m.health_library_slug}`}
+                      className="inline-flex items-center gap-1.5 text-primary hover:underline font-medium"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      Learn more in the Health Library
+                    </Link>
+                  </p>
+                )}
               <p className="text-[10px] text-muted/70 pt-1">{m.educational_disclaimer}</p>
             </div>
           </Card>

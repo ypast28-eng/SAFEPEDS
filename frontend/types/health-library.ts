@@ -66,6 +66,14 @@ export interface HealthTopicDetail extends HealthTopicSummary {
   content: string;
   overview?: string | null;
   why_it_matters?: string | null;
+  why_athletes_experience_it?: string | null;
+  common_causes?: string[];
+  possible_symptoms?: string[];
+  markers_to_monitor?: string[];
+  trends_to_watch?: string[];
+  risk_reduction_education?: string[];
+  when_to_discuss?: string | null;
+  educational_disclaimer?: string | null;
   support_options: SupportOption[];
   related_blood_markers: RelatedBloodMarker[];
   related_compounds: RelatedCompound[];
@@ -91,8 +99,10 @@ export const SUPPORT_TYPE_COLORS: Record<SupportOptionType, string> = {
 export const HEALTH_CATEGORIES = [
   "Blood Health",
   "Cardiovascular",
+  "Hormones",
   "Liver",
   "Kidney",
-  "Hormones",
-  "General",
+  "Metabolic",
+  "Performance Drug Topics",
+  "General Health",
 ] as const;

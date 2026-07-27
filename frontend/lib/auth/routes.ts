@@ -7,7 +7,6 @@ export const PROTECTED_ROUTES = [
   "/risk",
   "/ai",
   "/admin",
-  "/knowledge-base",
   "/health-library",
   "/settings",
 ] as const;

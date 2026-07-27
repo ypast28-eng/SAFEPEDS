@@ -11,7 +11,7 @@ const FOOTER_LINKS = {
   Platform: [
     { label: "Dashboard", href: "/dashboard" },
     { label: "Bloodwork", href: "/bloodwork" },
-    { label: "Knowledge Base", href: "/knowledge-base" },
+    { label: "Health Library", href: "/health-library" },
   ],
   Legal: [
     { label: "Privacy Policy", href: "/privacy" },

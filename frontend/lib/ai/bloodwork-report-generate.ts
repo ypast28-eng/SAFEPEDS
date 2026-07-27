@@ -73,7 +73,7 @@ export async function generateBloodworkReportWithAi(
   console.info("[bloodwork-report] generating", { markerCount, trendCount: request.historical_trends?.length ?? 0 });
 
   const userPrompt = `Generate an educational bloodwork report from this structured data.
-Do NOT invent content — use Health Library and Knowledge Base sources below.
+Do NOT invent content — use Health Library sources below.
 Do NOT diagnose conditions.
 
 CONTEXT:
@@ -82,7 +82,7 @@ ${JSON.stringify(request, null, 2)}
 HEALTH LIBRARY (PRIMARY — use first):
 ${JSON.stringify(education.healthTopics, null, 2)}
 
-KNOWLEDGE BASE:
+RELATED EDUCATIONAL ARTICLES:
 ${JSON.stringify(education.articles, null, 2)}
 
 Return JSON matching this schema:

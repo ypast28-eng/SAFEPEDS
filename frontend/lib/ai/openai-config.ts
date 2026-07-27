@@ -13,7 +13,7 @@ Add your OpenAI API key to the frontend environment (server-only — never expos
 2. Add: OPENAI_API_KEY=sk-...
 3. Restart the dev server (\`npm run dev\`) or redeploy.
 
-Educational content is still available in the Knowledge Base and Health Library.`;
+Educational content is still available in the Health Library.`;
 
 export const OPENAI_AI_BILLING_INSTRUCTIONS = `OpenAI could not complete this request — usually a billing or quota issue.
 
@@ -21,7 +21,7 @@ export const OPENAI_AI_BILLING_INSTRUCTIONS = `OpenAI could not complete this re
 2. Confirm your API key belongs to an account with available credits or an active payment method.
 3. If you recently added a key, redeploy on Vercel so the new variable is picked up.
 
-Educational content is still available in the Knowledge Base and Health Library.`;
+Educational content is still available in the Health Library.`;
 
 export function isOpenAiConfigured(): boolean {
   return Boolean(process.env.OPENAI_API_KEY?.trim());

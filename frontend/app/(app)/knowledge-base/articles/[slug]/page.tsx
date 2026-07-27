@@ -1,15 +1,22 @@
-import type { Metadata } from "next";
-import { ArticleDetailView } from "@/components/knowledge";
+import { redirect } from "next/navigation";
+import {
+  getTopicBySlug,
+  resolveInsightHealthLibrarySlug,
+} from "@/lib/health-library/catalog";
 
-export const metadata: Metadata = {
-  title: "Article",
-};
-
-interface PageProps {
+interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export default async function ArticlePage({ params }: PageProps) {
+/** Legacy Knowledge Base article URLs redirect into Health Library. */
+export default async function KnowledgeBaseArticleRedirectPage({ params }: Props) {
   const { slug } = await params;
-  return <ArticleDetailView slug={slug} />;
+  if (getTopicBySlug(slug)) {
+    redirect(`/health-library/${encodeURIComponent(slug)}`);
+  }
+  const mapped = resolveInsightHealthLibrarySlug(slug.replace(/-/g, " "));
+  if (mapped) {
+    redirect(`/health-library/${encodeURIComponent(mapped)}`);
+  }
+  redirect("/health-library");
 }

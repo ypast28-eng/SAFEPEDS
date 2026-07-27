@@ -10,7 +10,6 @@ import {
   ExternalLink,
   FlaskConical,
   Droplets,
-  BookOpen,
   AlertCircle,
 } from "lucide-react";
 import { Button, Card, Badge } from "@/components/ui";
@@ -50,7 +49,12 @@ function SupportSection({ option }: { option: SupportOption }) {
               {d.scientific_references.map((ref, i) => (
                 <li key={i}>
                   {ref.url ? (
-                    <a href={ref.url} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-1">
+                    <a
+                      href={ref.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline flex items-center gap-1"
+                    >
                       <ExternalLink className="h-3 w-3" />
                       {ref.title}
                     </a>
@@ -64,6 +68,25 @@ function SupportSection({ option }: { option: SupportOption }) {
         </div>
       ))}
     </Card>
+  );
+}
+
+function BulletCard({ title, items }: { title: string; items?: string[] }) {
+  if (!items?.length) return null;
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-foreground mb-3">{title}</h2>
+      <Card variant="gradient" padding="md">
+        <ul className="space-y-1.5">
+          {items.map((item) => (
+            <li key={item} className="text-sm text-muted flex gap-2">
+              <span className="text-primary">•</span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }
 
@@ -107,10 +130,8 @@ export function TopicDetailView({ slug }: TopicDetailViewProps) {
 
   const lifestyle = topic.support_options.filter((o) => o.type === "Lifestyle");
   const monitoring = topic.support_options.filter((o) => o.type === "Monitoring");
-  const supplements = topic.support_options.filter((o) => o.type === "Supplement");
-  const medications = topic.support_options.filter((o) => o.type === "Medication Information");
   const other = topic.support_options.filter(
-    (o) => !["Lifestyle", "Monitoring", "Supplement", "Medication Information"].includes(o.type)
+    (o) => !["Lifestyle", "Monitoring"].includes(o.type)
   );
 
   return (
@@ -139,34 +160,76 @@ export function TopicDetailView({ slug }: TopicDetailViewProps) {
         {topic.summary && <p className="text-muted mt-3 leading-relaxed">{topic.summary}</p>}
       </Card>
 
+      <Card variant="bordered" padding="md" className="border-secondary/30 bg-secondary/5">
+        <p className="text-xs text-muted flex items-start gap-2">
+          <AlertCircle className="h-4 w-4 text-secondary shrink-0" />
+          {topic.educational_disclaimer ??
+            "Educational information only. Does not diagnose disease, prescribe medication, or recommend PED dosages."}
+        </p>
+      </Card>
+
       {topic.overview && (
         <section>
-          <h2 className="text-lg font-semibold text-foreground mb-3">Overview</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-3">What this is</h2>
           <Card variant="gradient" padding="md">
             <p className="text-sm text-muted leading-relaxed">{topic.overview}</p>
           </Card>
         </section>
       )}
 
+      {topic.why_athletes_experience_it && (
+        <section>
+          <h2 className="text-lg font-semibold text-foreground mb-3">
+            Why enhanced athletes commonly experience it
+          </h2>
+          <Card variant="gradient" padding="md">
+            <p className="text-sm text-muted leading-relaxed">{topic.why_athletes_experience_it}</p>
+          </Card>
+        </section>
+      )}
+
+      <BulletCard title="Common causes" items={topic.common_causes} />
+      <BulletCard title="Possible symptoms" items={topic.possible_symptoms} />
+
       {topic.why_it_matters && (
         <section>
-          <h2 className="text-lg font-semibold text-foreground mb-3">Why It Matters</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-3">Why it matters</h2>
           <Card variant="gradient" padding="md">
             <p className="text-sm text-muted leading-relaxed">{topic.why_it_matters}</p>
           </Card>
         </section>
       )}
 
-      {topic.blood_markers_involved.length > 0 && (
+      <BulletCard title="Blood markers to monitor" items={topic.markers_to_monitor} />
+      <BulletCard title="Trends to watch over time" items={topic.trends_to_watch} />
+      <BulletCard title="Educational ways to reduce risk" items={topic.risk_reduction_education} />
+
+      {topic.when_to_discuss && (
+        <section>
+          <h2 className="text-lg font-semibold text-foreground mb-3">
+            When to discuss results with a healthcare professional
+          </h2>
+          <Card variant="gradient" padding="md">
+            <p className="text-sm text-muted leading-relaxed">{topic.when_to_discuss}</p>
+          </Card>
+        </section>
+      )}
+
+      {(topic.blood_markers_involved.length > 0 || (topic.markers_to_monitor?.length ?? 0) > 0) && (
         <section>
           <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
             <Droplets className="h-4 w-4 text-primary" />
-            Blood Markers Involved
+            Related markers
           </h2>
           <div className="flex flex-wrap gap-2">
-            {topic.blood_markers_involved.map((m) => (
+            {(topic.markers_to_monitor?.length
+              ? topic.markers_to_monitor
+              : topic.blood_markers_involved
+            ).map((m) => (
               <Link key={m} href={`/health-library?marker=${encodeURIComponent(m)}`}>
-                <Badge variant="primary" className="hover:bg-primary/20 cursor-pointer">{m}</Badge>
+                <Badge variant="primary" className="hover:bg-primary/20 cursor-pointer">
+                  {m}
+                </Badge>
               </Link>
             ))}
           </div>
@@ -177,72 +240,43 @@ export function TopicDetailView({ slug }: TopicDetailViewProps) {
         <section>
           <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
             <FlaskConical className="h-4 w-4 text-primary" />
-            Related Compounds
+            Related compounds commonly associated
           </h2>
           <div className="flex flex-wrap gap-2">
             {topic.related_compounds.map((c) => (
-              <Badge key={c.id} variant="info">{c.name}</Badge>
+              <Badge key={c.id} variant="info">
+                {c.name}
+              </Badge>
             ))}
           </div>
-        </section>
-      )}
-
-      {lifestyle.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold text-foreground mb-3">Lifestyle Considerations</h2>
-          {lifestyle.map((o) => <SupportSection key={o.id} option={o} />)}
         </section>
       )}
 
       {monitoring.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-foreground mb-3">Monitoring Considerations</h2>
-          {monitoring.map((o) => <SupportSection key={o.id} option={o} />)}
+          <h2 className="text-lg font-semibold text-foreground mb-3">Monitoring notes</h2>
+          {monitoring.map((o) => (
+            <SupportSection key={o.id} option={o} />
+          ))}
         </section>
       )}
 
-      {supplements.length > 0 && (
+      {lifestyle.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-foreground mb-3">
-            Commonly Discussed Supplements (Educational)
-          </h2>
-          {supplements.map((o) => <SupportSection key={o.id} option={o} />)}
+          <h2 className="text-lg font-semibold text-foreground mb-3">Lifestyle considerations</h2>
+          {lifestyle.map((o) => (
+            <SupportSection key={o.id} option={o} />
+          ))}
         </section>
       )}
 
-      {medications.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold text-foreground mb-3">
-            Medication Information (Educational Only)
-          </h2>
-          {medications.map((o) => <SupportSection key={o.id} option={o} />)}
-        </section>
-      )}
-
-      {other.map((o) => <SupportSection key={o.id} option={o} />)}
-
-      {topic.related_knowledge_articles.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-primary" />
-            Related Knowledge Base Articles
-          </h2>
-          <div className="space-y-2">
-            {topic.related_knowledge_articles.map((a) => (
-              <Link key={a.id} href={`/knowledge-base/articles/${a.slug}`}>
-                <Card variant="bordered" padding="sm" hover className="block">
-                  <p className="text-sm font-medium text-foreground">{a.title}</p>
-                  {a.summary && <p className="text-xs text-muted mt-1">{a.summary}</p>}
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {other.map((o) => (
+        <SupportSection key={o.id} option={o} />
+      ))}
 
       {topic.related_topics.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-foreground mb-4">Related Topics</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-4">Related articles</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {topic.related_topics.map((t, i) => (
               <TopicCard key={t.id} topic={t} index={i} />
@@ -250,14 +284,6 @@ export function TopicDetailView({ slug }: TopicDetailViewProps) {
           </div>
         </section>
       )}
-
-      <Card variant="bordered" padding="md" className="border-secondary/30 bg-secondary/5">
-        <p className="text-xs text-muted flex items-start gap-2">
-          <AlertCircle className="h-4 w-4 text-secondary shrink-0" />
-          Educational information only. Does not diagnose disease, prescribe medication, or recommend
-          PED dosages. Do not start, stop, or change any medication based on this content.
-        </p>
-      </Card>
     </div>
   );
 }

@@ -11,7 +11,7 @@ import type { AiChatRequest, AiChatResponse, AiSourceReference } from "@/types/a
 
 const CHAT_SCHEMA = `{
   "reply": "string — educational answer only, using provided context",
-  "sources": [{"title": "string", "url": null, "source_type": "article|knowledge_base|scientific"}]
+  "sources": [{"title": "string", "url": "/health-library/slug", "source_type": "health_library|scientific"}]
 }`;
 
 function getClient(): OpenAI {
@@ -25,7 +25,7 @@ function normalizeSources(sources: AiSourceReference[] | undefined): AiSourceRef
     title: s.title,
     url: s.url ?? null,
     citation_text: s.citation_text ?? null,
-    source_type: s.source_type ?? "knowledge_base",
+    source_type: s.source_type ?? "health_library",
   }));
 }
 
@@ -41,7 +41,10 @@ export async function generateChatWithAi(
     articles: { title: string; slug: string; summary: string }[];
   }
 ): Promise<GenerateChatOutcome> {
-  const fallback = generateChatFallback(userMessage, context, education.articles);
+  const fallback = generateChatFallback(userMessage, context, [
+    ...education.healthTopics,
+    ...education.articles,
+  ]);
 
   if (!isOpenAiConfigured()) {
     return { ok: true, result: fallback };
@@ -59,7 +62,7 @@ ${JSON.stringify(context, null, 2)}
 HEALTH LIBRARY (PRIMARY):
 ${JSON.stringify(education.healthTopics, null, 2)}
 
-KNOWLEDGE BASE:
+RELATED TOPICS:
 ${JSON.stringify(education.articles, null, 2)}
 
 Return JSON matching this schema:

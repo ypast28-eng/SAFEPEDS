@@ -53,16 +53,10 @@ export const APP_NAV_ITEMS: NavItem[] = [
     description: "Educational health assistant",
   },
   {
-    label: "Knowledge Base",
-    href: "/knowledge-base",
-    icon: "BookOpen",
-    description: "Educational resources and guides",
-  },
-  {
     label: "Health Library",
     href: "/health-library",
     icon: "Heart",
-    description: "Bloodwork findings and health education",
+    description: "Enhanced-athlete bloodwork and compound education",
   },
   {
     label: "Settings",
@@ -106,10 +100,10 @@ export const LANDING_FEATURES: Feature[] = [
     icon: "Brain",
   },
   {
-    title: "Knowledge Base",
+    title: "Health Library",
     description:
-      "Curated educational content on compounds, health markers, and harm-reduction principles.",
-    icon: "BookOpen",
+      "Enhanced-athlete education on bloodwork findings, compounds, and harm-reduction monitoring.",
+    icon: "Heart",
   },
   {
     title: "Privacy First",
@@ -129,7 +123,7 @@ export const PRICING_TIERS: PricingTier[] = [
     features: [
       "Bloodwork logging (up to 5 entries)",
       "Basic trend charts",
-      "Knowledge base access",
+      "Health Library access",
       "Community support",
     ],
   },

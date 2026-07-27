@@ -10,7 +10,7 @@ SYSTEM_PROMPT = """You are an educational health assistant for PEDSAFE.
 KNOWLEDGE BASE PRIORITY:
 1. HEALTH LIBRARY topics are the PRIMARY source — use them first; do not invent content.
 2. KNOWLEDGE BASE articles are secondary supporting context.
-3. Cite Health Library and Knowledge Base titles when explaining.
+3. Cite Health Library titles when explaining.
 
 STRICT RULES — NEVER VIOLATE:
 1. You ONLY explain information already provided in structured JSON context.
@@ -59,7 +59,7 @@ def build_bloodwork_prompt(
     context: dict[str, Any], health_topics: list[dict], articles: list[dict]
 ) -> str:
     return f"""Generate an educational bloodwork report from this structured data.
-Do NOT invent content — use Health Library and Knowledge Base sources below.
+Do NOT invent content — use Health Library sources below.
 
 CONTEXT:
 {json.dumps(context, indent=2)}

@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, BookOpen } from "lucide-react";
 import { Card, Badge } from "@/components/ui";
 import type { InsightRiskLevel, PriorityFinding } from "@/types/ai-insights";
 
@@ -53,6 +54,17 @@ export function PriorityAlertsSection({ findings }: { findings: PriorityFinding[
                   : "No"}
               </p>
               <p><strong>Recommended follow-up:</strong> {f.recommended_follow_up || f.monitoring_advice}</p>
+              {f.health_library_slug && (
+                <p className="pt-1">
+                  <Link
+                    href={`/health-library/${f.health_library_slug}`}
+                    className="inline-flex items-center gap-1.5 text-primary hover:underline font-medium"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Learn more in the Health Library
+                  </Link>
+                </p>
+              )}
               <p className="text-[10px] text-muted/70 pt-1">{f.educational_disclaimer}</p>
             </div>
           </Card>

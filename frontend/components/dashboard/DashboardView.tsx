@@ -7,7 +7,6 @@ import {
   TrendingUp,
   Droplets,
   FlaskConical,
-  BookOpen,
   Heart,
   ShieldAlert,
   Brain,
@@ -18,7 +17,6 @@ import { useUserCycles } from "@/hooks/useUserCycles";
 import { fetchReportsWithStats } from "@/services/bloodwork";
 import { calculateRisk } from "@/services/risk";
 import { fetchCycleById } from "@/services/cycles";
-import { searchKnowledgeArticles } from "@/services/knowledge";
 import { searchHealthTopics } from "@/services/health-library";
 import {
   bloodworkToRiskInput,
@@ -62,7 +60,6 @@ export function DashboardView() {
   const [bloodworkSub, setBloodworkSub] = useState("Add your first lab report");
   const [riskLevel, setRiskLevel] = useState("—");
   const [riskSub, setRiskSub] = useState("Save a cycle to assess");
-  const [kbCount, setKbCount] = useState("—");
   const [healthCount, setHealthCount] = useState("—");
 
   const activeCycle = cycles[0];
@@ -76,7 +73,6 @@ export function DashboardView() {
         );
       }
     });
-    searchKnowledgeArticles({ limit: 1 }).then((r) => setKbCount(String(r.total)));
     searchHealthTopics({}).then((r) => setHealthCount(String(r.total)));
   }, []);
 
@@ -140,19 +136,11 @@ export function DashboardView() {
           icon={ShieldAlert}
         />
         <HubCard
-          href="/knowledge-base"
-          title="Knowledge Base"
-          description="Educational articles and guides"
-          value={kbCount}
-          sub="Browse scientific education"
-          icon={BookOpen}
-        />
-        <HubCard
           href="/health-library"
           title="Health Library"
-          description="Bloodwork findings and monitoring"
+          description="Enhanced-athlete education & monitoring"
           value={healthCount}
-          sub="Topics across health categories"
+          sub="Bloodwork, compounds, and harm reduction"
           icon={Heart}
         />
         <Link href="/ai/chat">

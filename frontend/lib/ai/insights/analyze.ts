@@ -20,7 +20,7 @@ import {
   interpretMarkerForProtocol,
   type InsightRiskLevel,
 } from "@/lib/ai/insights/marker-interpretation";
-
+import { resolveInsightHealthLibrarySlug } from "@/lib/health-library/catalog";
 const ORGAN_MARKERS: Record<OrganSystemCard["system"], string[]> = {
   cardiovascular: ["hematocrit", "hemoglobin", "blood pressure", "rbc", "red blood cell"],
   blood: ["hematocrit", "hemoglobin", "rbc", "wbc", "platelet", "mcv", "mch"],
@@ -580,6 +580,10 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
     });
 
     const fallbackAssoc = pedAssociations(name, allCycles);
+    const health_library_slug = resolveInsightHealthLibrarySlug(name, {
+      finding: interpretation.finding,
+      status: status,
+    });
 
     return {
       marker_name: name,
@@ -599,6 +603,7 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
       educational_significance: interpretation.educational_significance,
       possible_ped_associations:
         interpretation.possible_ped_associations || fallbackAssoc,
+      health_library_slug,
       history: sorted
         .slice(0, 6)
         .reverse()
@@ -661,6 +666,12 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
       recommended_follow_up: m.recommended_follow_up,
       educational_disclaimer: m.educational_disclaimer,
       marker_name: m.marker_name,
+      health_library_slug:
+        m.health_library_slug ??
+        resolveInsightHealthLibrarySlug(m.marker_name, {
+          finding: m.finding,
+          status: m.status,
+        }),
     }));
 
   const positive_findings: string[] = [];

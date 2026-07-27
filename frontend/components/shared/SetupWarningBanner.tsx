@@ -53,7 +53,7 @@ export function SetupWarningBanner() {
           )}
           {supabaseOk && !backendOk && nextApiReachable === false && (
             <p className="text-muted">
-              API backend is not reachable. Risk scores use local placeholder rules; Knowledge Base and Health Library use bundled articles.
+              API backend is not reachable. Risk scores use local placeholder rules; Health Library uses bundled educational topics.
             </p>
           )}
           {localDemo && (
