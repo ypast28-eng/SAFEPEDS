@@ -15,6 +15,11 @@ import type {
   RiskLevelLabel,
   TrendLabel,
 } from "@/types/ai-insights";
+import { buildAthleteProtocolContext } from "@/lib/ai/insights/athlete-context";
+import {
+  interpretMarkerForProtocol,
+  type InsightRiskLevel,
+} from "@/lib/ai/insights/marker-interpretation";
 
 const ORGAN_MARKERS: Record<OrganSystemCard["system"], string[]> = {
   cardiovascular: ["hematocrit", "hemoglobin", "blood pressure", "rbc", "red blood cell"],
@@ -157,16 +162,35 @@ function scoreOrgan(
   };
 
   const relevant = markers.filter((m) => matchMarker(ORGAN_MARKERS[system], m.marker_name));
+  const concerning = relevant.filter(
+    (m) => m.expected_for_cycle !== true && (m.status === "High" || m.status === "Low")
+  );
+  const expectedOnly = relevant.filter((m) => m.expected_for_cycle === true);
+
   let status: OrganStatus = "Good";
-  if (relevant.some((m) => m.status === "High" || m.status === "Low")) status = "Needs Attention";
-  else if (relevant.some((m) => m.trend.includes("Rapid") || m.trend.includes("Large"))) status = "Monitor";
+  if (concerning.some((m) => m.risk_level === "High")) status = "Needs Attention";
+  else if (concerning.length > 0) status = "Needs Attention";
+  else if (relevant.some((m) => m.trend.includes("Rapid") || m.trend.includes("Large")))
+    status = "Monitor";
   else if (relevant.some((m) => m.status === "Borderline")) status = "Monitor";
-  if (relevant.filter((m) => m.status === "High").length >= 2) status = "Critical";
+  else if (expectedOnly.length > 0) status = "Monitor";
+
+  if (concerning.filter((m) => m.risk_level === "High").length >= 2) status = "Critical";
+
+  // Hematocrit/RBC/lipid high-priority systems escalate faster
+  if (
+    (system === "blood" || system === "cardiovascular" || system === "lipids") &&
+    concerning.filter((m) => m.risk_level === "High").length >= 1
+  ) {
+    status = concerning.length >= 2 ? "Critical" : "Needs Attention";
+  }
 
   const summary =
     relevant.length === 0
       ? "No logged markers in this category yet."
-      : `${relevant.length} marker(s) tracked. ${status === "Good" ? "No major educational flags from supplied ranges." : "Review flagged markers with your clinician."}`;
+      : expectedOnly.length > 0 && concerning.length === 0
+        ? `${relevant.length} marker(s) tracked. Expected pharmacological effects noted for current protocol — not scored as primary health concerns.`
+        : `${relevant.length} marker(s) tracked. ${status === "Good" ? "No major educational flags from protocol-aware review." : "Review flagged markers with your clinician in protocol context."}`;
 
   return {
     system,
@@ -425,17 +449,29 @@ function buildCompoundCorrelations(cycles: InsightsCycleSummary[]): CompoundCorr
 
 function computeHealthScore(
   biomarkers: BiomarkerAnalysis[],
-  risk: InsightsStructuredContext["risk_assessment"]
+  risk: InsightsStructuredContext["risk_assessment"],
+  protocolMode: string
 ): { score: number; label: HealthScoreLabel; explanation: string } {
   let score = 88;
-  const abnormal = biomarkers.filter((m) => m.status === "High" || m.status === "Low").length;
-  const borderline = biomarkers.filter((m) => m.status === "Borderline").length;
-  const rapid = biomarkers.filter((m) => m.trend.includes("Rapid") || m.trend.includes("Large")).length;
 
-  score -= abnormal * 8;
-  score -= borderline * 3;
-  score -= rapid * 4;
-  if (risk) score -= Math.min(20, Math.floor(risk.overall_score / 8));
+  for (const m of biomarkers) {
+    // Expected pharmacological effects (high T, free T, low LH/FSH, low SHBG) do not penalize.
+    if (m.expected_for_cycle === true && m.risk_level === "Expected") continue;
+
+    if (m.risk_level === "High") score -= 12;
+    else if (m.risk_level === "Moderate") score -= 6;
+    else if (m.status === "Borderline") score -= 2;
+
+    if (
+      m.expected_for_cycle !== true &&
+      (m.trend.includes("Rapid") || m.trend.includes("Large"))
+    ) {
+      score -= 4;
+    }
+  }
+
+  // Cycle risk still contributes modestly, but less than genuine clinical flags.
+  if (risk) score -= Math.min(12, Math.floor(risk.overall_score / 12));
 
   score = Math.max(15, Math.min(98, score));
 
@@ -448,7 +484,7 @@ function computeHealthScore(
   return {
     score,
     label,
-    explanation: `Educational score based on ${biomarkers.length} logged markers, trend flags, and rule-based cycle risk context. Not a clinical health grade.`,
+    explanation: `Protocol-aware educational score (${protocolMode}) based on ${biomarkers.length} logged markers. Expected effects of exogenous androgens (e.g. high testosterone, suppressed LH/FSH) are not penalized. Priority reductions apply to hematocrit/RBC, lipids, liver, kidney, glucose, and blood pressure findings. Not a clinical health grade.`,
   };
 }
 
@@ -456,26 +492,39 @@ function computeRiskLevel(
   biomarkers: BiomarkerAnalysis[],
   risk: InsightsStructuredContext["risk_assessment"]
 ): { level: RiskLevelLabel; explanation: string } {
-  const highMarkers = biomarkers.filter((m) => m.status === "High").length;
-  const rapid = biomarkers.filter((m) => m.trend.includes("Rapid")).length;
+  const clinicallyHigh = biomarkers.filter(
+    (m) => m.risk_level === "High" && m.expected_for_cycle !== true
+  ).length;
+  const rapid = biomarkers.filter(
+    (m) => m.expected_for_cycle !== true && m.trend.includes("Rapid")
+  ).length;
   const riskScore = risk?.overall_score ?? 0;
 
-  if (highMarkers >= 3 || rapid >= 2 || riskScore >= 70) {
+  if (clinicallyHigh >= 2 || rapid >= 2 || riskScore >= 70) {
     return {
       level: "High",
-      explanation: "Multiple out-of-range markers, rapid trend flags, and/or elevated rule-based monitoring priority.",
+      explanation:
+        "Multiple priority findings (hematocrit/lipids/liver/kidney/metabolic) and/or elevated rule-based monitoring priority — expected androgen effects excluded.",
     };
   }
-  if (highMarkers >= 1 || riskScore >= 45) {
+  if (clinicallyHigh >= 1 || riskScore >= 45) {
     return {
       level: "Moderate",
-      explanation: "Some markers or cycle context warrant closer educational monitoring.",
+      explanation:
+        "Some protocol-aware clinical markers warrant closer educational monitoring.",
     };
   }
   return {
     level: "Low",
-    explanation: "Fewer educational flags from logged bloodwork and cycle context.",
+    explanation:
+      "Fewer priority clinical flags after accounting for expected enhanced-athlete pharmacology.",
   };
+}
+
+function toPrioritySeverity(level: InsightRiskLevel): PriorityFinding["severity"] {
+  if (level === "High") return "High";
+  if (level === "Moderate") return "Moderate";
+  return "Low";
 }
 
 export function analyzeInsightsData(ctx: InsightsStructuredContext): {
@@ -493,6 +542,8 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
   compound_correlations: CompoundCorrelation[];
   abnormal_findings: string[];
 } {
+  const protocol = buildAthleteProtocolContext(ctx);
+
   const byMarker = new Map<string, InsightsBloodworkPoint[]>();
   for (const point of ctx.historical_bloodwork) {
     const list = byMarker.get(point.marker_name) ?? [];
@@ -518,6 +569,18 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
       current.status
     );
 
+    const interpretation = interpretMarkerForProtocol({
+      markerName: name,
+      status,
+      value: current.result_value,
+      unit: current.unit,
+      trend,
+      protocol,
+      historyLength: sorted.length,
+    });
+
+    const fallbackAssoc = pedAssociations(name, allCycles);
+
     return {
       marker_name: name,
       current_value: current.result_value,
@@ -526,13 +589,16 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
       status,
       trend,
       trend_detail: detail,
-      educational_significance:
-        status === "High" || status === "Low"
-          ? `${name} is outside your supplied reference range. This is not a diagnosis.`
-          : trend.includes("Increase") || trend.includes("Decrease")
-            ? `${name} shows a notable trend across logged tests — review with your clinician.`
-            : `${name} is within supplied reference range based on latest result.`,
-      possible_ped_associations: pedAssociations(name, allCycles),
+      finding: interpretation.finding,
+      why_it_matters: interpretation.why_it_matters,
+      expected_for_cycle: interpretation.expected_for_cycle,
+      expected_explanation: interpretation.expected_explanation,
+      risk_level: interpretation.risk_level,
+      recommended_follow_up: interpretation.recommended_follow_up,
+      educational_disclaimer: interpretation.educational_disclaimer,
+      educational_significance: interpretation.educational_significance,
+      possible_ped_associations:
+        interpretation.possible_ped_associations || fallbackAssoc,
       history: sorted
         .slice(0, 6)
         .reverse()
@@ -545,9 +611,15 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
   });
 
   biomarker_analyses.sort((a, b) => {
-    const priority = (m: BiomarkerAnalysis) =>
-      (m.status === "High" || m.status === "Low" ? 3 : m.status === "Borderline" ? 2 : 1) +
-      (m.trend.includes("Rapid") || m.trend.includes("Large") ? 2 : 0);
+    const priority = (m: BiomarkerAnalysis) => {
+      if (m.expected_for_cycle === true) return 1;
+      if (m.risk_level === "High") return 5;
+      if (m.risk_level === "Moderate") return 4;
+      if (m.status === "High" || m.status === "Low") return 3;
+      if (m.status === "Borderline" || m.trend.includes("Rapid") || m.trend.includes("Large"))
+        return 2;
+      return 0;
+    };
     return priority(b) - priority(a);
   });
 
@@ -566,31 +638,51 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
   ).map((s) => scoreOrgan(s, biomarker_analyses));
 
   const priority_findings: PriorityFinding[] = biomarker_analyses
-    .filter((m) => m.status !== "Normal" || m.trend.includes("Rapid") || m.trend.includes("Large"))
+    .filter((m) => {
+      if (m.expected_for_cycle === true) return false;
+      return (
+        m.risk_level === "High" ||
+        m.risk_level === "Moderate" ||
+        m.trend.includes("Rapid") ||
+        m.trend.includes("Large")
+      );
+    })
     .slice(0, 8)
     .map((m) => ({
-      title:
-        m.status === "High" || m.status === "Low"
-          ? `${m.status === "High" ? "Elevated" : "Low"} ${m.marker_name}`
-          : `${m.marker_name} trend: ${m.trend}`,
-      severity:
-        m.status === "High" || m.trend.includes("Rapid")
-          ? "High"
-          : m.status === "Low" || m.trend.includes("Large")
-            ? "Moderate"
-            : "Low",
-      why_it_matters: `Educational monitoring context for ${m.marker_name} in performance health tracking.`,
+      title: m.finding,
+      finding: m.finding,
+      severity: toPrioritySeverity(m.risk_level),
+      risk_level: m.risk_level,
+      why_it_matters: m.why_it_matters,
+      expected_for_cycle: m.expected_for_cycle,
+      expected_explanation: m.expected_explanation,
       educational_explanation: m.educational_significance,
-      monitoring_advice: "Discuss persistent changes with a qualified healthcare provider using your lab's reference ranges.",
+      monitoring_advice: m.recommended_follow_up,
+      recommended_follow_up: m.recommended_follow_up,
+      educational_disclaimer: m.educational_disclaimer,
       marker_name: m.marker_name,
     }));
 
   const positive_findings: string[] = [];
   for (const m of biomarker_analyses) {
-    if (m.trend === "Decreasing" && (m.marker_name.toLowerCase().includes("alt") || m.marker_name.toLowerCase().includes("ast"))) {
+    if (m.expected_for_cycle === true) {
+      positive_findings.push(
+        `${m.marker_name}: expected for current protocol (${m.expected_explanation ?? "pharmacological effect"}).`
+      );
+    }
+    if (
+      m.trend === "Decreasing" &&
+      (m.marker_name.toLowerCase().includes("alt") ||
+        m.marker_name.toLowerCase().includes("ast") ||
+        m.marker_name.toLowerCase().includes("hematocrit"))
+    ) {
       positive_findings.push(`${m.marker_name} has trended down across logged tests.`);
     }
-    if (m.status === "Normal" && m.trend === "Stable" && ["creatinine", "egfr", "bun"].some((k) => m.marker_name.toLowerCase().includes(k))) {
+    if (
+      m.status === "Normal" &&
+      m.trend === "Stable" &&
+      ["creatinine", "egfr", "bun"].some((k) => m.marker_name.toLowerCase().includes(k))
+    ) {
       positive_findings.push(`Kidney-related marker ${m.marker_name} appears stable.`);
     }
     if (m.trend === "Increasing" && m.marker_name.toLowerCase().includes("hdl")) {
@@ -600,23 +692,29 @@ export function analyzeInsightsData(ctx: InsightsStructuredContext): {
   if (positive_findings.length === 0 && biomarker_analyses.length > 0) {
     const normalCount = biomarker_analyses.filter((m) => m.status === "Normal").length;
     if (normalCount > 0) {
-      positive_findings.push(`${normalCount} marker(s) are within your supplied reference ranges on the latest panel.`);
+      positive_findings.push(
+        `${normalCount} marker(s) are within your supplied reference ranges on the latest panel.`
+      );
     }
   }
 
-  const health = computeHealthScore(biomarker_analyses, ctx.risk_assessment);
+  const health = computeHealthScore(
+    biomarker_analyses,
+    ctx.risk_assessment,
+    protocol.mode
+  );
   const risk = computeRiskLevel(biomarker_analyses, ctx.risk_assessment);
 
   const abnormal_findings = biomarker_analyses
-    .filter((m) => m.status !== "Normal")
-    .map((m) => `${m.marker_name}: ${m.current_value} ${m.unit} (${m.status})`);
+    .filter((m) => m.expected_for_cycle !== true && m.status !== "Normal")
+    .map((m) => `${m.marker_name}: ${m.current_value} ${m.unit} (${m.status}) — ${m.risk_level}`);
 
   return {
     biomarker_analyses,
     trend_timelines,
     organ_systems,
     priority_findings,
-    positive_findings: positive_findings.slice(0, 6),
+    positive_findings: [...new Set(positive_findings)].slice(0, 8),
     health_score: health.score,
     health_score_label: health.label,
     health_score_explanation: health.explanation,
@@ -648,6 +746,7 @@ export function mergeAnalysisIntoDashboard(
     disclaimer,
     generated_at: new Date().toISOString(),
     has_bloodwork: ctx.current_bloodwork.length > 0,
+    athlete_protocol: ctx.athlete_protocol,
     data_summary: {
       bloodwork_report_count: ctx.bloodwork_reports.length,
       cycle_count: (ctx.current_cycle ? 1 : 0) + ctx.previous_cycles.length,

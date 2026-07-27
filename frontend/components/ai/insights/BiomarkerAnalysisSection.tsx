@@ -1,7 +1,14 @@
 "use client";
 
 import { Card, Badge } from "@/components/ui";
-import type { BiomarkerAnalysis } from "@/types/ai-insights";
+import type { BiomarkerAnalysis, InsightRiskLevel } from "@/types/ai-insights";
+
+const RISK_VARIANT: Record<InsightRiskLevel, "default" | "success" | "warning" | "danger" | "info"> = {
+  Expected: "info",
+  Low: "success",
+  Moderate: "warning",
+  High: "danger",
+};
 
 export function BiomarkerAnalysisSection({ markers }: { markers: BiomarkerAnalysis[] }) {
   if (markers.length === 0) return null;
@@ -9,6 +16,9 @@ export function BiomarkerAnalysisSection({ markers }: { markers: BiomarkerAnalys
   return (
     <div className="space-y-3">
       <h2 className="text-base font-semibold text-foreground">Current Bloodwork Analysis</h2>
+      <p className="text-xs text-muted">
+        Interpreted in enhanced-athlete protocol context — not general-population ranges alone.
+      </p>
       <div className="space-y-3">
         {markers.map((m) => (
           <Card key={m.marker_name} variant="bordered" padding="md">
@@ -21,15 +31,43 @@ export function BiomarkerAnalysisSection({ markers }: { markers: BiomarkerAnalys
               </div>
               <div className="flex flex-wrap gap-2">
                 <Badge variant="default" size="sm">Ref: {m.reference_range}</Badge>
-                <Badge variant={m.status === "Borderline" ? "warning" : m.status === "Normal" ? "success" : m.status === "Low" ? "info" : "danger"} size="sm">
+                <Badge
+                  variant={
+                    m.status === "Borderline"
+                      ? "warning"
+                      : m.status === "Normal"
+                        ? "success"
+                        : m.status === "Low"
+                          ? "info"
+                          : "danger"
+                  }
+                  size="sm"
+                >
                   {m.status}
+                </Badge>
+                <Badge variant={RISK_VARIANT[m.risk_level]} size="sm">
+                  {m.risk_level}
                 </Badge>
                 <Badge variant="info" size="sm">{m.trend}</Badge>
               </div>
             </div>
-            <p className="text-xs text-muted mb-1">{m.trend_detail}</p>
-            <p className="text-xs text-muted mb-1"><strong>Educational significance:</strong> {m.educational_significance}</p>
-            <p className="text-xs text-muted/80"><strong>Possible associations:</strong> {m.possible_ped_associations}</p>
+
+            <div className="space-y-1.5 text-xs text-muted">
+              <p><strong>Finding:</strong> {m.finding}</p>
+              <p><strong>Why it matters:</strong> {m.why_it_matters}</p>
+              <p>
+                <strong>Expected for reported cycle?</strong>{" "}
+                {m.expected_for_cycle === true
+                  ? `Yes — ${m.expected_explanation ?? "expected pharmacological effect"}`
+                  : m.expected_for_cycle === false
+                    ? "No — treat as a monitoring priority in protocol context"
+                    : "Not applicable"}
+              </p>
+              <p><strong>Risk level:</strong> {m.risk_level}</p>
+              <p><strong>Recommended follow-up:</strong> {m.recommended_follow_up}</p>
+              <p className="text-muted/80"><strong>Associations:</strong> {m.possible_ped_associations}</p>
+              <p className="text-[10px] text-muted/70 pt-1">{m.educational_disclaimer}</p>
+            </div>
           </Card>
         ))}
       </div>

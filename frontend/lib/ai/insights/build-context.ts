@@ -2,6 +2,10 @@ import { calculateRiskAssessment } from "@/lib/risk/engine";
 import { fetchEnabledRiskRules } from "@/lib/risk/rules-repository";
 import { bloodworkToRiskInput, cycleToRiskInput, profileToRiskInput } from "@/lib/risk/transform";
 import { pickDefaultCycleId } from "@/lib/risk/compound-insights";
+import {
+  buildAthleteProtocolContext,
+  classifyCycleMode,
+} from "@/lib/ai/insights/athlete-context";
 import type { InsightsCycleSummary, InsightsStructuredContext } from "@/types/ai-insights";
 import type { BloodworkReportWithResults, StructuredBloodworkMarker } from "@/types/bloodwork";
 import type { UserCycleWithCompounds } from "@/types/cycles";
@@ -18,14 +22,37 @@ const CYCLE_COMPOUND_SELECT = `
 `;
 
 function classifyCycle(cycle: UserCycleWithCompounds): InsightsCycleSummary["classification"] {
-  const text = `${cycle.cycle_name} ${cycle.goal ?? ""} ${cycle.notes ?? ""}`.toLowerCase();
-  if (/\bcruise\b|\btrt\b|maintenance|low[\s-]?dose/.test(text)) return "cruise";
-  if (/\bblast\b|\bbulk\b|heavy[\s-]?stack/.test(text)) return "blast";
+  const compounds = cycle.cycle_compounds
+    .filter((cc) => cc.compound)
+    .map((cc) => ({
+      name: cc.compound!.name,
+      weekly_dose: Number(cc.weekly_dose),
+      unit: cc.unit,
+      duration_weeks: cc.duration_weeks,
+      category: cc.compound!.category?.name ?? null,
+      administration: cc.compound!.administration ?? null,
+      notes: cc.notes,
+    }));
 
-  const totalMg = cycle.cycle_compounds.reduce((sum, cc) => sum + Number(cc.weekly_dose), 0);
-  if (totalMg > 0 && totalMg <= 250) return "cruise";
-  if (totalMg >= 450) return "blast";
-  if (totalMg > 0 && totalMg <= 350) return "maintenance";
+  const summaryLike: InsightsCycleSummary = {
+    cycle_id: cycle.id,
+    cycle_name: cycle.cycle_name,
+    goal: cycle.goal,
+    start_date: cycle.start_date,
+    end_date: cycle.end_date,
+    notes: cycle.notes,
+    classification: "unknown",
+    total_weekly_mg: compounds.reduce((sum, c) => sum + c.weekly_dose, 0),
+    compounds,
+  };
+
+  const mode = classifyCycleMode(summaryLike);
+  if (mode === "natural" || mode === "trt" || mode === "cruise" || mode === "blast") {
+    return mode;
+  }
+
+  const totalMg = summaryLike.total_weekly_mg;
+  if (totalMg > 250 && totalMg < 450) return "maintenance";
   return "unknown";
 }
 
@@ -170,7 +197,7 @@ export async function buildInsightsContext(
     markers: allPoints.length,
   });
 
-  return {
+  const draftContext = {
     health_profile: {
       age: profile?.age ?? null,
       sex: profile?.sex ?? null,
@@ -202,5 +229,36 @@ export async function buildInsightsContext(
     previous_cycles: previousCycles,
     risk_assessment: riskAssessment,
     previous_ai_reports: previousAiReports,
+  };
+
+  const protocol = buildAthleteProtocolContext(draftContext);
+
+  return {
+    ...draftContext,
+    athlete_protocol: {
+      mode: protocol.mode,
+      on_exogenous_androgens: protocol.on_exogenous_androgens,
+      total_weekly_anabolic_mg: protocol.total_weekly_anabolic_mg,
+      max_duration_weeks: protocol.max_duration_weeks,
+      weekly_testosterone_mg: protocol.weekly_testosterone_mg,
+      compounds: protocol.compounds.map((c) => ({
+        name: c.name,
+        weekly_dose: c.weekly_dose,
+        unit: c.unit,
+        duration_weeks: c.duration_weeks,
+        role: c.role,
+      })),
+      ancillaries: protocol.ancillaries,
+      has_testosterone: protocol.has_testosterone,
+      has_trenbolone: protocol.has_trenbolone,
+      has_nandrolone: protocol.has_nandrolone,
+      has_equipoise: protocol.has_equipoise,
+      has_masteron: protocol.has_masteron,
+      has_oral_anabolic: protocol.has_oral_anabolic,
+      has_ai: protocol.has_ai,
+      has_serm: protocol.has_serm,
+      has_cabergoline: protocol.has_cabergoline,
+      summary: protocol.summary,
+    },
   };
 }

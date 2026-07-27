@@ -5,6 +5,7 @@ import { Button, Card } from "@/components/ui";
 import { AiDisclaimer } from "@/components/ai/AiDisclaimer";
 import { AiSourceList } from "@/components/ai/AiSourceList";
 import { HealthScoreHeader } from "./HealthScoreHeader";
+import { AthleteProtocolSection } from "./AthleteProtocolSection";
 import { PriorityAlertsSection } from "./PriorityAlertsSection";
 import { OrganSystemGrid } from "./OrganSystemGrid";
 import { BiomarkerAnalysisSection } from "./BiomarkerAnalysisSection";
@@ -45,6 +46,8 @@ export function InsightsDashboard({
         riskLevel={data.risk_level}
         riskExplanation={data.risk_explanation}
       />
+
+      <AthleteProtocolSection protocol={data.athlete_protocol} />
 
       <PriorityAlertsSection findings={data.priority_findings} />
 
