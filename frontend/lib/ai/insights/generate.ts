@@ -45,6 +45,7 @@ export async function generateInsightsWithAi(
   }
 
   const structuredPayload = {
+    athlete_protocol: ctx.athlete_protocol,
     health_profile: ctx.health_profile,
     precomputed_analysis: {
       health_score: analysis.health_score,
@@ -66,10 +67,13 @@ export async function generateInsightsWithAi(
   console.info("[insights] calling OpenAI", {
     reports: ctx.bloodwork_reports.length,
     markers: analysis.biomarker_analyses.length,
+    protocol: ctx.athlete_protocol.mode,
   });
 
-  const userPrompt = `Generate educational narrative sections for a premium health intelligence dashboard.
+  const userPrompt = `Generate educational narrative sections for a premium health intelligence dashboard for an enhanced athlete.
 Use ONLY the structured JSON below. Do NOT diagnose. Do NOT prescribe.
+Do NOT re-flag expected pharmacological effects (high testosterone, suppressed LH/FSH, low SHBG on exogenous androgens) as primary health alarms.
+Focus narrative on hematocrit/RBC, lipids, liver, kidney, blood pressure, glucose, and truly concerning trends.
 Explain possible PED associations as educational possibilities, not causation.
 
 STRUCTURED DATA:

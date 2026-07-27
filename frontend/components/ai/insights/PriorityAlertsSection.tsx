@@ -2,7 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { Card, Badge } from "@/components/ui";
-import type { PriorityFinding } from "@/types/ai-insights";
+import type { InsightRiskLevel, PriorityFinding } from "@/types/ai-insights";
 
 const SEVERITY_VARIANT = {
   Low: "default" as const,
@@ -10,11 +10,20 @@ const SEVERITY_VARIANT = {
   High: "danger" as const,
 };
 
+const RISK_VARIANT: Record<InsightRiskLevel, "default" | "success" | "warning" | "danger" | "info"> = {
+  Expected: "info",
+  Low: "default",
+  Moderate: "warning",
+  High: "danger",
+};
+
 export function PriorityAlertsSection({ findings }: { findings: PriorityFinding[] }) {
   if (findings.length === 0) {
     return (
       <Card variant="bordered" padding="md">
-        <p className="text-sm text-muted">No priority educational flags from your latest logged data.</p>
+        <p className="text-sm text-muted">
+          No priority clinical monitoring flags after accounting for expected enhanced-athlete pharmacology.
+        </p>
       </Card>
     );
   }
@@ -29,12 +38,23 @@ export function PriorityAlertsSection({ findings }: { findings: PriorityFinding[
         {findings.map((f) => (
           <Card key={f.title} variant="bordered" padding="md" className="border-secondary/20">
             <div className="flex items-start justify-between gap-2 mb-2">
-              <h3 className="text-sm font-semibold text-foreground">{f.title}</h3>
-              <Badge variant={SEVERITY_VARIANT[f.severity]} size="sm">{f.severity}</Badge>
+              <h3 className="text-sm font-semibold text-foreground">{f.finding || f.title}</h3>
+              <div className="flex flex-wrap gap-1 justify-end">
+                <Badge variant={SEVERITY_VARIANT[f.severity]} size="sm">{f.severity}</Badge>
+                <Badge variant={RISK_VARIANT[f.risk_level]} size="sm">{f.risk_level}</Badge>
+              </div>
             </div>
-            <p className="text-xs text-muted mb-1"><strong>Why it matters:</strong> {f.why_it_matters}</p>
-            <p className="text-xs text-muted mb-1">{f.educational_explanation}</p>
-            <p className="text-xs text-muted/80">{f.monitoring_advice}</p>
+            <div className="space-y-1 text-xs text-muted">
+              <p><strong>Why it matters:</strong> {f.why_it_matters}</p>
+              <p>
+                <strong>Expected for cycle?</strong>{" "}
+                {f.expected_for_cycle === true
+                  ? `Yes — ${f.expected_explanation ?? "expected effect"}`
+                  : "No"}
+              </p>
+              <p><strong>Recommended follow-up:</strong> {f.recommended_follow_up || f.monitoring_advice}</p>
+              <p className="text-[10px] text-muted/70 pt-1">{f.educational_disclaimer}</p>
+            </div>
           </Card>
         ))}
       </div>

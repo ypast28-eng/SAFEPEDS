@@ -3,6 +3,7 @@ import type { StructuredBloodworkMarker } from "@/types/bloodwork";
 
 export type HealthScoreLabel = "Excellent" | "Good" | "Fair" | "Needs Attention";
 export type RiskLevelLabel = "Low" | "Moderate" | "High";
+export type InsightRiskLevel = "Expected" | "Low" | "Moderate" | "High";
 export type OrganStatus = "Good" | "Monitor" | "Needs Attention" | "Critical";
 export type MarkerStatusLabel = "Low" | "Normal" | "High" | "Borderline";
 export type TrendLabel =
@@ -13,6 +14,8 @@ export type TrendLabel =
   | "Rapid Decrease"
   | "Large Increase"
   | "Large Decrease";
+export type AthleteProtocolMode = "natural" | "trt" | "cruise" | "blast" | "unknown";
+export type CycleClassification = "natural" | "trt" | "cruise" | "blast" | "maintenance" | "unknown";
 
 export interface InsightsHealthProfile {
   age: number | null;
@@ -40,9 +43,35 @@ export interface InsightsCycleSummary {
   start_date: string | null;
   end_date: string | null;
   notes: string | null;
-  classification: "cruise" | "blast" | "maintenance" | "unknown";
+  classification: CycleClassification;
   total_weekly_mg: number;
   compounds: InsightsCycleCompound[];
+}
+
+export interface AthleteProtocolSummary {
+  mode: AthleteProtocolMode;
+  on_exogenous_androgens: boolean;
+  total_weekly_anabolic_mg: number;
+  max_duration_weeks: number;
+  weekly_testosterone_mg: number;
+  compounds: Array<{
+    name: string;
+    weekly_dose: number;
+    unit: string;
+    duration_weeks: number;
+    role: "anabolic" | "ancillary" | "other";
+  }>;
+  ancillaries: string[];
+  has_testosterone: boolean;
+  has_trenbolone: boolean;
+  has_nandrolone: boolean;
+  has_equipoise: boolean;
+  has_masteron: boolean;
+  has_oral_anabolic: boolean;
+  has_ai: boolean;
+  has_serm: boolean;
+  has_cabergoline: boolean;
+  summary: string;
 }
 
 export interface InsightsBloodworkPoint {
@@ -65,6 +94,7 @@ export interface InsightsBloodworkPoint {
 
 export interface InsightsStructuredContext {
   health_profile: InsightsHealthProfile;
+  athlete_protocol: AthleteProtocolSummary;
   current_bloodwork: InsightsBloodworkPoint[];
   historical_bloodwork: InsightsBloodworkPoint[];
   bloodwork_reports: Array<{
@@ -88,10 +118,16 @@ export interface InsightsStructuredContext {
 
 export interface PriorityFinding {
   title: string;
+  finding: string;
   severity: "Low" | "Moderate" | "High";
+  risk_level: InsightRiskLevel;
   why_it_matters: string;
+  expected_for_cycle: boolean | null;
+  expected_explanation: string | null;
   educational_explanation: string;
   monitoring_advice: string;
+  recommended_follow_up: string;
+  educational_disclaimer: string;
   marker_name?: string | null;
 }
 
@@ -112,6 +148,13 @@ export interface BiomarkerAnalysis {
   status: MarkerStatusLabel;
   trend: TrendLabel;
   trend_detail: string;
+  finding: string;
+  why_it_matters: string;
+  expected_for_cycle: boolean | null;
+  expected_explanation: string | null;
+  risk_level: InsightRiskLevel;
+  recommended_follow_up: string;
+  educational_disclaimer: string;
   educational_significance: string;
   possible_ped_associations: string;
   history: Array<{ date: string; value: number; status: string | null }>;
@@ -176,6 +219,7 @@ export interface AiInsightsDashboard {
   disclaimer: string;
   generated_at: string;
   has_bloodwork: boolean;
+  athlete_protocol: AthleteProtocolSummary;
   data_summary: {
     bloodwork_report_count: number;
     cycle_count: number;
