@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requirePremiumApi } from "@/lib/subscription";
 import { extractMarkersFromFile } from "@/lib/ai/bloodwork-extract";
 import {
   isOpenAiExtractionConfigured,
@@ -145,17 +146,13 @@ export async function POST(request: Request) {
   }
 }
 
-async function runExtraction(reportId: string): Promise<NextResponse> {
+async function runExtraction(reportId: string): Promise<Response> {
   console.log("[bloodwork/extract] Authenticating user...");
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+  const premium = await requirePremiumApi();
+  if (!premium.ok) return premium.response;
+  const user = premium.user;
 
-  if (authError || !user) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-  }
+  const supabase = await createClient();
 
   console.log("[bloodwork/extract] Loading report...");
   const { data: report, error: reportError } = await supabase

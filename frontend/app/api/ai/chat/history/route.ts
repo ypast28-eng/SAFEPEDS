@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requirePremiumApi } from "@/lib/subscription";
 import { clearChatHistory } from "@/lib/ai/load-user-chat-context";
 
 export const runtime = "nodejs";
@@ -11,15 +12,11 @@ export async function GET() {
 
 export async function DELETE() {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const premium = await requirePremiumApi();
+    if (!premium.ok) return premium.response;
+    const user = premium.user;
 
-    if (authError || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const supabase = await createClient();
 
     await clearChatHistory(supabase, user.id);
     return NextResponse.json({ success: true, cleared: true });

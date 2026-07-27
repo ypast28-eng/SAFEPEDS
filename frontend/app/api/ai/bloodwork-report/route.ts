@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requirePremiumApi } from "@/lib/subscription";
 import { generateBloodworkReportWithAi } from "@/lib/ai/bloodwork-report-generate";
 import { loadEducationContent } from "@/lib/ai/load-education-content";
 import { isOpenAiConfigured } from "@/lib/ai/openai-config";
@@ -76,6 +77,9 @@ async function buildRequestFromReportId(
 }
 
 export async function GET() {
+  const premium = await requirePremiumApi();
+  if (!premium.ok) return premium.response;
+
   return NextResponse.json({
     configured: isOpenAiConfigured(),
   });
@@ -88,16 +92,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const premium = await requirePremiumApi();
+    if (!premium.ok) return premium.response;
+    const user = premium.user;
 
-    if (authError || !user) {
-      console.warn("[bloodwork-report] unauthorized request");
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const supabase = await createClient();
 
     const body = (await request.json()) as {
       request?: AiBloodworkReportRequest;

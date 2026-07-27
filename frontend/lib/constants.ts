@@ -21,42 +21,56 @@ export const APP_NAV_ITEMS: NavItem[] = [
     href: "/cycle-builder",
     icon: "FlaskConical",
     description: "Plan and track compound cycles",
+    premium: true,
+    premiumFeature: "cycle-builder",
   },
   {
     label: "My Cycles",
     href: "/my-cycles",
     icon: "Layers",
     description: "View and manage saved cycles",
+    premium: true,
+    premiumFeature: "my-cycles",
   },
   {
     label: "Bloodwork",
     href: "/bloodwork",
     icon: "Droplets",
     description: "Log and visualize lab results",
+    premium: true,
+    premiumFeature: "bloodwork",
   },
   {
     label: "Risk Dashboard",
     href: "/risk",
     icon: "ShieldAlert",
     description: "Educational risk scores and monitoring",
+    premium: true,
+    premiumFeature: "risk-dashboard",
   },
   {
     label: "AI Insights",
     href: "/ai/insights",
     icon: "Brain",
     description: "Trend-based educational observations",
+    premium: true,
+    premiumFeature: "ai-insights",
   },
   {
     label: "AI Chat",
     href: "/ai/chat",
     icon: "Brain",
     description: "Educational health assistant",
+    premium: true,
+    premiumFeature: "ai-chat",
   },
   {
     label: "Health Library",
     href: "/health-library",
     icon: "Heart",
     description: "Enhanced-athlete bloodwork and compound education",
+    premium: true,
+    premiumFeature: "health-library",
   },
   {
     label: "Settings",
@@ -69,7 +83,7 @@ export const APP_NAV_ITEMS: NavItem[] = [
 /** Marketing navigation links */
 export const MARKETING_NAV_LINKS = [
   { label: "Features", href: "#features" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Pricing", href: "/pricing" },
   { label: "FAQ", href: "#faq" },
 ];
 

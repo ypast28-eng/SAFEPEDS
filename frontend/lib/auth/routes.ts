@@ -9,6 +9,7 @@ export const PROTECTED_ROUTES = [
   "/admin",
   "/health-library",
   "/settings",
+  "/billing",
 ] as const;
 
 /** Auth pages — redirect to dashboard when already signed in */
