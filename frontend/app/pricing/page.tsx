@@ -10,16 +10,20 @@ interface PageProps {
   searchParams: Promise<{
     premiumRequired?: string;
     checkout?: string;
+    canceled?: string;
     feature?: string;
   }>;
 }
 
 export default async function PricingPage({ searchParams }: PageProps) {
   const params = await searchParams;
+  const checkoutCancelled =
+    params.canceled === "true" || params.checkout === "cancelled";
+
   return (
     <PricingPageClient
       premiumRequired={params.premiumRequired === "true"}
-      checkoutCancelled={params.checkout === "cancelled"}
+      checkoutCancelled={checkoutCancelled}
       feature={params.feature ?? null}
     />
   );

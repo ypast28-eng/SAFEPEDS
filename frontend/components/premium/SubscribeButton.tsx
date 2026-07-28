@@ -12,7 +12,7 @@ type SubscribeButtonProps = {
 };
 
 export function SubscribeButton({
-  label = "Subscribe",
+  label = "Upgrade to Premium",
   fullWidth = false,
   variant = "primary",
 }: SubscribeButtonProps) {
