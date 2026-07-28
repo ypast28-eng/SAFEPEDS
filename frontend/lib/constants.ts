@@ -1,4 +1,4 @@
-import type { FAQItem, Feature, NavItem, PricingTier } from "@/types";
+import type { FAQItem, Feature, NavItem } from "@/types";
 
 /** Application metadata */
 export const APP_NAME = "PEDSAFE";
@@ -124,51 +124,6 @@ export const LANDING_FEATURES: Feature[] = [
     description:
       "Your health data is encrypted and never shared. You control what you log and what you delete.",
     icon: "Lock",
-  },
-];
-
-/** Pricing tiers — placeholder */
-export const PRICING_TIERS: PricingTier[] = [
-  {
-    name: "Starter",
-    price: "$0",
-    period: "/month",
-    description: "Essential tracking for getting started",
-    features: [
-      "Bloodwork logging (up to 5 entries)",
-      "Basic trend charts",
-      "Health Library access",
-      "Community support",
-    ],
-  },
-  {
-    name: "Pro",
-    price: "$19",
-    period: "/month",
-    description: "Full platform for serious athletes",
-    features: [
-      "Unlimited bloodwork entries",
-      "Advanced analytics & charts",
-      "Cycle builder with risk profiles",
-      "AI educational explanations",
-      "Export reports (PDF)",
-      "Priority support",
-    ],
-    highlighted: true,
-  },
-  {
-    name: "Elite",
-    price: "$49",
-    period: "/month",
-    description: "Maximum insight and customization",
-    features: [
-      "Everything in Pro",
-      "Custom marker thresholds",
-      "Multi-cycle comparison",
-      "API access",
-      "Dedicated onboarding",
-      "Early access to new features",
-    ],
   },
 ];
 

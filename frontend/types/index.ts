@@ -19,15 +19,6 @@ export interface Feature {
   icon: string;
 }
 
-export interface PricingTier {
-  name: string;
-  price: string;
-  period: string;
-  description: string;
-  features: string[];
-  highlighted?: boolean;
-}
-
 export interface FAQItem {
   question: string;
   answer: string;
