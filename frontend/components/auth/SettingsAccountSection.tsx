@@ -47,7 +47,7 @@ export function SettingsAccountSection() {
     <Card variant="elevated">
       <CardHeader>
         <CardTitle>Account & Billing</CardTitle>
-        <CardDescription>Manage your session and SafePeds Premium subscription</CardDescription>
+        <CardDescription>Manage your session and PEDSAFE Premium subscription</CardDescription>
       </CardHeader>
 
       <div className="space-y-4">
@@ -70,9 +70,9 @@ export function SettingsAccountSection() {
                 <div>
                   <p className="text-sm font-medium text-foreground flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-secondary" />
-                    SafePeds Premium
+                    PEDSAFE Premium
                   </p>
-                  <p className="text-xs text-muted mt-0.5">A$7.99 per week</p>
+                  <p className="text-xs text-muted mt-0.5">A$19.99 per month</p>
                 </div>
                 <Badge variant="secondary">Premium</Badge>
               </div>
@@ -108,7 +108,7 @@ export function SettingsAccountSection() {
                 <Badge variant="default">Free</Badge>
               </div>
               <p className="text-sm text-muted">
-                Upgrade to SafePeds Premium — <strong className="text-foreground">A$7.99 per week</strong>
+                Upgrade to PEDSAFE Premium — <strong className="text-foreground">A$19.99 per month</strong>
               </p>
               <SubscribeButton label="Upgrade to Premium" />
               <Link href="/pricing" className="text-xs text-primary hover:underline inline-block">

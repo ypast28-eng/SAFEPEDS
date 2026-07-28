@@ -25,8 +25,8 @@ export function PremiumGate({ isPremium, featureName, children }: PremiumGatePro
         Premium feature
       </Badge>
       <h2 className="text-lg font-semibold text-foreground mb-2">{featureName}</h2>
-      <p className="text-sm text-muted mb-1">SafePeds Premium</p>
-      <p className="text-2xl font-bold text-foreground mb-4">A$7.99 per week</p>
+      <p className="text-sm text-muted mb-1">PEDSAFE Premium</p>
+      <p className="text-2xl font-bold text-foreground mb-4">A$19.99 per month</p>
       <p className="text-sm text-muted mb-6">
         Upgrade to unlock this feature and the full enhanced-athlete toolkit.
       </p>

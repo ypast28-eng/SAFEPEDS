@@ -7,7 +7,7 @@ export interface NavItem {
   href: string;
   icon: string;
   description?: string;
-  /** When true, route requires SafePeds Premium */
+  /** When true, route requires PEDSAFE Premium */
   premium?: boolean;
   /** Query param for /pricing?feature= */
   premiumFeature?: string;
@@ -17,15 +17,6 @@ export interface Feature {
   title: string;
   description: string;
   icon: string;
-}
-
-export interface PricingTier {
-  name: string;
-  price: string;
-  period: string;
-  description: string;
-  features: string[];
-  highlighted?: boolean;
 }
 
 export interface FAQItem {

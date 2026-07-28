@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: "ALREADY_SUBSCRIBED",
-          message: "You already have an active SafePeds Premium subscription.",
+          message: "You already have an active PEDSAFE Premium subscription.",
         },
         { status: 409 }
       );
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             error: "ALREADY_SUBSCRIBED",
-            message: "You already have an active SafePeds Premium subscription.",
+            message: "You already have an active PEDSAFE Premium subscription.",
           },
           { status: 409 }
         );

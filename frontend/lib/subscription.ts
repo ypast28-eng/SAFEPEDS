@@ -139,7 +139,7 @@ export async function requirePremiumApi(): Promise<PremiumApiResult> {
       response: NextResponse.json(
         {
           error: "PREMIUM_REQUIRED",
-          message: "A SafePeds Premium subscription is required to use this feature.",
+          message: "A PEDSAFE Premium subscription is required to use this feature.",
         },
         { status: 403 }
       ),
