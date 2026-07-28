@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
-import { BillingSuccessClient } from "@/components/premium/BillingSuccessClient";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Payment Successful",
-};
-
-export default function BillingSuccessPage() {
-  return <BillingSuccessClient />;
+/**
+ * Legacy success URL — Checkout now returns to /dashboard?success=true.
+ * Keep this route so old session bookmarks still work.
+ */
+export default function BillingSuccessRedirectPage() {
+  redirect("/dashboard?success=true");
 }

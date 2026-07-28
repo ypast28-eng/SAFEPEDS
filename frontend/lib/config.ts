@@ -19,4 +19,8 @@ export const config = {
     // Connected in a later phase
     apiKey: process.env.OPENAI_API_KEY ?? "",
   },
+  stripe: {
+    /** Browser-safe publishable key (pk_…). Never put the secret key here. */
+    publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "",
+  },
 } as const;

@@ -81,7 +81,7 @@ export function PricingPageClient({
               ))}
             </ul>
 
-            <SubscribeButton label="Subscribe to Premium" fullWidth />
+            <SubscribeButton label="Upgrade to Premium" fullWidth />
 
             <p className="text-xs text-muted text-center mt-4">
               Already subscribed?{" "}

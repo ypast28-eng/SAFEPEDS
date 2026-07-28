@@ -78,8 +78,8 @@ export async function POST(request: Request) {
       line_items: [{ price: priceId, quantity: 1 }],
       client_reference_id: user.id,
       allow_promotion_codes: true,
-      success_url: `${appUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/pricing?checkout=cancelled`,
+      success_url: `${appUrl}/dashboard?success=true`,
+      cancel_url: `${appUrl}/pricing?canceled=true`,
       metadata: { supabase_user_id: user.id },
       subscription_data: {
         metadata: { supabase_user_id: user.id },

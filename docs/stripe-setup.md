@@ -117,21 +117,29 @@ Use Stripe test card `4242 4242 4242 4242` with any future expiry and CVC.
 
 Live mode requires a **new** live product and Price ID. Update Vercel production env vars and redeploy.
 
+Checkout redirects:
+
+- Success → `/dashboard?success=true`
+- Cancel → `/pricing?canceled=true`
+
 ## 10. Vercel environment variables
 
 Add to **Development**, **Preview**, and **Production** as appropriate:
 
 ```bash
 NEXT_PUBLIC_APP_URL=https://YOUR_DOMAIN
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_or_live_...
 STRIPE_SECRET_KEY=sk_test_or_live_...
 STRIPE_WEBHOOK_SECRET=whsec_...
-STRIPE_PREMIUM_PRICE_ID=price_...
+STRIPE_PREMIUM_PRICE_ID=price_1TyIMz01cDeMol2Tru6JKZTZ
 SUPABASE_SERVICE_ROLE_KEY=...
 NEXT_PUBLIC_SUPABASE_URL=...
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 ```
 
 **Redeploy** after changing environment variables.
+
+> Never commit secret keys. The Price ID above is the SafePeds Premium **test** price — create a separate live Price for production.
 
 ## Premium access rules
 
