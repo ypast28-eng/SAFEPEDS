@@ -57,7 +57,7 @@ export function PricingPageClient({
               <Sparkles className="h-3 w-3 mr-1" />
               Premium
             </Badge>
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground">SafePeds Premium</h1>
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground">PEDSAFE PREMIUM</h1>
             <p className="text-muted mt-3 max-w-xl mx-auto">
               Full enhanced-athlete monitoring for {APP_NAME}. Educational tools only — not medical advice.
             </p>
