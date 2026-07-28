@@ -76,11 +76,12 @@ export async function getUserSubscription(userId: string): Promise<PremiumSubscr
   }
 }
 
-export async function requirePremiumPage(
-  redirectPath?: string
-): Promise<{ user: { id: string; email?: string }; subscription: PremiumSubscription }> {
+export async function requirePremiumPage(): Promise<{
+  user: { id: string; email?: string };
+  subscription: PremiumSubscription;
+}> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    redirect("/login");
+    redirect("/");
   }
 
   const supabase = await createClient();
@@ -90,10 +91,7 @@ export async function requirePremiumPage(
   } = await supabase.auth.getUser();
 
   if (error || !user) {
-    const login = redirectPath
-      ? `/login?redirect=${encodeURIComponent(redirectPath)}`
-      : "/login";
-    redirect(login);
+    redirect("/");
   }
 
   const subscription = await getUserSubscription(user.id);
