@@ -13,6 +13,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { tryCreateClient } from "@/lib/supabase/client";
 import { isLocalDemoMode, LOCAL_USER_ID } from "@/lib/runtime/config";
 import { DEFAULT_LOGIN_REDIRECT } from "@/lib/auth/routes";
+import { clearClientUserState } from "@/lib/auth/clear-client-state";
 
 interface AuthContextValue {
   user: User | null;
@@ -85,14 +86,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (supabase) {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error("[auth] sign out failed", error.message);
+      }
     }
+
+    clearClientUserState();
     setSession(null);
     setUser(isLocalDemo ? LOCAL_DEMO_USER : null);
     if (!isLocalDemo) {
-      router.push("/login");
+      router.replace("/");
     } else {
-      router.push("/dashboard");
+      router.replace("/");
     }
     router.refresh();
   }, [supabase, router, isLocalDemo]);

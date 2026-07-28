@@ -2,6 +2,7 @@
 
 import { useSidebar } from "@/hooks";
 import { Sidebar } from "./Sidebar";
+import { ProtectedRouteClientGuard } from "@/components/auth/ProtectedRouteClientGuard";
 import { SetupWarningBanner } from "@/components/shared/SetupWarningBanner";
 import { cn } from "@/utils/cn";
 
@@ -33,10 +34,12 @@ export function AppShell({ children, isPremium = false }: AppShellProps) {
         )}
       >
         <div className="h-16 lg:h-0" />
-        <div className="p-4 sm:p-6 lg:p-8">
-          <SetupWarningBanner />
-          {children}
-        </div>
+        <ProtectedRouteClientGuard>
+          <div className="p-4 sm:p-6 lg:p-8">
+            <SetupWarningBanner />
+            {children}
+          </div>
+        </ProtectedRouteClientGuard>
       </main>
     </div>
   );

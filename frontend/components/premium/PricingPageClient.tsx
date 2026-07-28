@@ -57,7 +57,7 @@ export function PricingPageClient({
               <Sparkles className="h-3 w-3 mr-1" />
               Premium
             </Badge>
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground">SafePeds Premium</h1>
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground">PEDSAFE PREMIUM</h1>
             <p className="text-muted mt-3 max-w-xl mx-auto">
               Full enhanced-athlete monitoring for {APP_NAME}. Educational tools only — not medical advice.
             </p>
@@ -65,9 +65,9 @@ export function PricingPageClient({
 
           <Card variant="elevated" padding="lg" className="border border-primary/20">
             <div className="text-center mb-8">
-              <p className="text-sm text-muted uppercase tracking-wider">Weekly subscription</p>
+              <p className="text-sm text-muted uppercase tracking-wider">MONTHLY SUBSCRIPTION</p>
               <p className="text-4xl font-bold text-foreground mt-2">
-                A$7.99 <span className="text-lg font-normal text-muted">per week</span>
+                A$19.99 <span className="text-lg font-normal text-muted">per month</span>
               </p>
               <p className="text-sm text-muted mt-2">Cancel anytime through the Stripe Customer Portal</p>
             </div>
