@@ -59,12 +59,12 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           <Link href="/login">
             <Button variant="ghost" size="sm">
-              Log In
+              Login
             </Button>
           </Link>
           <Link href="/signup">
             <Button variant="primary" size="sm">
-              Sign Up
+              Get Started
             </Button>
           </Link>
         </div>
@@ -115,12 +115,12 @@ export function Navbar() {
           <div className="pt-3 flex flex-col gap-2">
             <Link href="/login" onClick={closeMobile}>
               <Button variant="outline" size="sm" fullWidth>
-                Log In
+                Login
               </Button>
             </Link>
             <Link href="/signup" onClick={closeMobile}>
               <Button variant="primary" size="sm" fullWidth>
-                Sign Up
+                Get Started
               </Button>
             </Link>
           </div>

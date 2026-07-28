@@ -29,10 +29,10 @@ export async function middleware(request: NextRequest) {
 
   // Protected app routes — require session
   if (isProtectedRoute(pathname) && !user) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    homeUrl.search = "";
+    return NextResponse.redirect(homeUrl);
   }
 
   // Auth pages — redirect signed-in users away (except callback / verify / reset)
