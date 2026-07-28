@@ -5,7 +5,7 @@ import { LANDING_FEATURES } from "@/lib/constants";
 export function FeaturesSection() {
   return (
     <section id="features" className="py-24 lg:py-32 relative">
-      <div className="absolute inset-0 glow-orb glow-orb-teal w-[500px] h-[500px] top-0 left-1/2 -translate-x-1/2 opacity-50" />
+      <div className="absolute inset-0 glow-orb glow-orb-teal w-[500px] h-[500px] top-0 left-1/2 -translate-x-1/2 opacity-50 pointer-events-none" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section header */}

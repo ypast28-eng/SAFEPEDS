@@ -82,9 +82,9 @@ export const APP_NAV_ITEMS: NavItem[] = [
 
 /** Marketing navigation links */
 export const MARKETING_NAV_LINKS = [
-  { label: "Features", href: "#features" },
+  { label: "Features", href: "/#features" },
   { label: "Pricing", href: "/pricing" },
-  { label: "FAQ", href: "#faq" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 /** Landing page features */

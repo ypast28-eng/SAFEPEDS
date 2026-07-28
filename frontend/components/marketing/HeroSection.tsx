@@ -7,9 +7,9 @@ export function HeroSection() {
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden pt-16">
       {/* Background effects */}
-      <div className="absolute inset-0 grid-pattern opacity-40" />
-      <div className="glow-orb glow-orb-teal w-[600px] h-[600px] -top-48 -right-48" />
-      <div className="glow-orb glow-orb-gold w-[400px] h-[400px] -bottom-32 -left-32" />
+      <div className="absolute inset-0 grid-pattern opacity-40 pointer-events-none" />
+      <div className="glow-orb glow-orb-teal w-[600px] h-[600px] -top-48 -right-48 pointer-events-none" />
+      <div className="glow-orb glow-orb-gold w-[400px] h-[400px] -bottom-32 -left-32 pointer-events-none" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
         <div className="max-w-3xl">
