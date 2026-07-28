@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Eye } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Card, Badge } from "@/components/ui";
 import type { HealthTopicSummary } from "@/types/health-library";
 
@@ -32,10 +32,6 @@ export function TopicCard({ topic, index = 0 }: TopicCardProps) {
             {topic.summary && (
               <p className="text-xs text-muted mt-2 line-clamp-2">{topic.summary}</p>
             )}
-            <div className="flex items-center gap-1 mt-2 text-xs text-muted">
-              <Eye className="h-3 w-3" />
-              {topic.view_count}
-            </div>
           </div>
         </div>
       </Card>
