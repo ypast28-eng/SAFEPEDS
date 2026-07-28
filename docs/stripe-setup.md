@@ -1,6 +1,6 @@
-# Stripe setup — SafePeds Premium
+# Stripe setup — PEDSAFE Premium
 
-SafePeds Premium is **A$7.99 AUD per week**, billed as a recurring Stripe subscription.
+PEDSAFE Premium is **A$19.99 AUD per month**, billed as a recurring Stripe subscription.
 The app reads the price and billing interval from your Stripe **Price ID** — do not hardcode amounts in code.
 
 ## 1. Stripe Dashboard (Test mode)
@@ -11,10 +11,10 @@ The app reads the price and billing interval from your Stripe **Price ID** — d
 ## 2. Create the product
 
 1. Go to **Product catalog → Add product**.
-2. **Name:** `SafePeds Premium`
+2. **Name:** `PEDSAFE Premium`
 3. **Pricing model:** Standard pricing
-4. **Price:** `7.99` **AUD**
-5. **Billing period:** **Weekly**
+4. **Price:** `19.99` **AUD**
+5. **Billing period:** **Monthly**
 6. Save and copy the **Price ID** (starts with `price_`).
 
 Set in your environment:
@@ -90,7 +90,7 @@ This key is **server-only** (webhooks and subscription sync). Never expose it to
 
 Ensure these remain configured (unchanged by Stripe):
 
-- Site URL: your app origin (e.g. `https://safepeds.vercel.app`)
+- Site URL: your app origin (e.g. `https://pedsafe.vercel.app`)
 - `/auth/callback` for email verification
 
 ## 8. Test checklist

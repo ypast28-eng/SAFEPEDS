@@ -65,7 +65,7 @@ export function BillingSuccessClient() {
 
           <h1 className="text-2xl font-bold text-foreground mb-3">Payment successful</h1>
           <p className="text-sm text-muted leading-relaxed mb-6">
-            Your SafePeds Premium subscription is being confirmed. Your Premium features will unlock
+            Your PEDSAFE Premium subscription is being confirmed. Your Premium features will unlock
             as soon as Stripe confirms the payment.
           </p>
 

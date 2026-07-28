@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PricingPageClient } from "@/components/premium/PricingPageClient";
 
 export const metadata: Metadata = {
-  title: "Pricing — SafePeds Premium",
-  description: "SafePeds Premium — A$7.99 per week. Unlock Cycle Builder, Bloodwork, Risk, AI, and Health Library.",
+  title: "Pricing — PEDSAFE Premium",
+  description: "PEDSAFE Premium — A$19.99 per month. Unlock Cycle Builder, Bloodwork, Risk, AI, and Health Library.",
 };
 
 interface PageProps {

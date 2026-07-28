@@ -1,4 +1,4 @@
--- SafePeds Premium — Stripe subscription records (server-managed only)
+-- PEDSAFE Premium — Stripe subscription records (server-managed only)
 
 create table if not exists public.subscriptions (
   user_id uuid primary key references auth.users(id) on delete cascade,

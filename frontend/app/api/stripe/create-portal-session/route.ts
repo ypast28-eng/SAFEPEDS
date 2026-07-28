@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: "NO_BILLING_ACCOUNT",
-          message: "No billing account found. Subscribe to SafePeds Premium first.",
+          message: "No billing account found. Subscribe to PEDSAFE Premium first.",
         },
         { status: 400 }
       );
