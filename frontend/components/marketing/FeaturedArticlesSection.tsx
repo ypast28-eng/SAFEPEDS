@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Heart, Sparkles } from "lucide-react";
 import { searchHealthTopics } from "@/services/health-library";
@@ -16,8 +16,27 @@ const FEATURED_SLUGS = [
   "testosterone",
 ];
 
+const generateViewerCount = () =>
+  Math.floor(Math.random() * (80 - 15 + 1)) + 15;
+
 export function FeaturedArticlesSection() {
   const [topics, setTopics] = useState<HealthTopicSummary[]>([]);
+
+  const viewerCounts = useMemo(() => {
+    const usedCounts = new Set<number>();
+    const counts = new Map<string, number>();
+
+    for (const topic of topics) {
+      let nextCount = generateViewerCount();
+      while (usedCounts.has(nextCount) && usedCounts.size < 66) {
+        nextCount = generateViewerCount();
+      }
+      usedCounts.add(nextCount);
+      counts.set(topic.id, nextCount);
+    }
+
+    return counts;
+  }, [topics]);
 
   useEffect(() => {
     searchHealthTopics({})
@@ -59,7 +78,7 @@ export function FeaturedArticlesSection() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {topics.map((t, i) => (
-            <TopicCard key={t.id} topic={t} index={i} />
+            <TopicCard key={t.id} topic={t} index={i} viewerCount={viewerCounts.get(t.id)} />
           ))}
         </div>
       </div>

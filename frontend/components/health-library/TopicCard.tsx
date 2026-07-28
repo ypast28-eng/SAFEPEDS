@@ -8,9 +8,10 @@ import type { HealthTopicSummary } from "@/types/health-library";
 interface TopicCardProps {
   topic: HealthTopicSummary;
   index?: number;
+  viewerCount?: number;
 }
 
-export function TopicCard({ topic, index = 0 }: TopicCardProps) {
+export function TopicCard({ topic, index = 0, viewerCount }: TopicCardProps) {
   return (
     <Link href={`/health-library/${topic.slug}`}>
       <Card
@@ -34,7 +35,7 @@ export function TopicCard({ topic, index = 0 }: TopicCardProps) {
             )}
             <div className="flex items-center gap-1 mt-2 text-xs text-muted">
               <Eye className="h-3 w-3" />
-              {topic.view_count}
+              {viewerCount ?? topic.view_count}
             </div>
           </div>
         </div>

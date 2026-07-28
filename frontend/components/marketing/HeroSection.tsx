@@ -35,7 +35,7 @@ export function HeroSection() {
           <div className="flex flex-col sm:flex-row gap-3 mb-10">
             <Link href="/signup">
               <Button size="lg" className="w-full sm:w-auto">
-                Get Started Free
+                Get Started
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>

@@ -128,7 +128,7 @@ export function Sidebar({
             className="mb-2 block rounded-lg border border-secondary/30 bg-secondary/10 px-3 py-2 text-xs text-secondary hover:bg-secondary/15 transition-colors"
           >
             <span className="font-medium">Upgrade to Premium</span>
-            <span className="block text-muted mt-0.5">A$7.99 / week</span>
+            <span className="block text-muted mt-0.5">A$19.99 / month</span>
           </Link>
         )}
         {isPremium && isOpen && (
@@ -161,9 +161,9 @@ export function Sidebar({
           {isOpen && (
             <button
               type="button"
-              onClick={() => signOut()}
+              onClick={() => void signOut()}
               className="text-muted hover:text-accent transition-colors"
-              aria-label="Sign out"
+              aria-label="Logout"
             >
               <LogOut className="h-4 w-4" />
             </button>
